@@ -557,14 +557,22 @@ async function micOn(){
   try{
     const c=ac();
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    M.stream=s;const src=c.createMediaStreamSource(s);M.an=c.createAnalyser();M.an.fftSize=2048;src.connect(M.an);M.buf=new Float32Array(2048);M.on=true;M.ok=true;
+    /* Safari (iPad/iPhone): nach der Mikrofon-Freigabe steht der Audio-Kontext oft wieder auf „suspended“/„interrupted“ */
+    if(c.state!=='running')await c.resume().catch(()=>{});
+    M.stream=s;const src=c.createMediaStreamSource(s);M.an=c.createAnalyser();M.an.fftSize=2048;src.connect(M.an);
+    /* Safari rechnet Knoten nur, wenn sie am Ausgang hängen: stumm (Lautstärke 0) anschließen */
+    M.sink=c.createGain();M.sink.gain.value=0;M.an.connect(M.sink).connect(c.destination);
+    M.buf=new Float32Array(2048);M.on=true;M.ok=true;M.t0=performance.now();M.heard=0;
   }catch(e){M.ok=false;M.on=false}
   return M.ok;
 }
-function micOff(){if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream=null;M.on=false;if(M.ok)M.ok=null}
+function micOff(){if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream=null;M.on=false;if(M.ok)M.ok=null;try{M.sink&&M.sink.disconnect()}catch(e){}M.sink=null}
+/* jede Berührung weckt den Audio-Kontext wieder auf (iPad nach Sperrbildschirm, Anruf, Siri …) */
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true}));
+const DBG=/[?&#]debug/.test(location.href);
 function yin(b,sr){
   let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];
-  if(Math.sqrt(r/b.length)<.012)return null;
+  M.rms=Math.sqrt(r/b.length);if(M.rms>.002)M.heard=performance.now();if(M.rms<.008)return null;
   const W=1024,tMin=Math.max(2,Math.floor(sr/2800)),tMax=Math.min(Math.ceil(sr/380),b.length-W-2);
   const c=new Float32Array(tMax+2);let run=0;c[0]=1;
   for(let t=1;t<=tMax+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;c[t]=run?s*t/run:1}
@@ -583,7 +591,7 @@ function stopListen(){L.on=false;if(L.raf)cancelAnimationFrame(L.raf);L.raf=0}
 function tick(now){
   L.raf=0;if(!L.on)return;
   const dt=Math.min(100,now-L.last);L.last=now;
-  if(M.on&&M.an&&now>L.mute){M.an.getFloatTimeDomainData(M.buf);judge(yin(M.buf,AC.sampleRate),dt)}
+  if(M.on&&M.an&&now>L.mute){M.an.getFloatTimeDomainData(M.buf);const f=yin(M.buf,AC.sampleRate);judge(f,dt);micWatch(now,f)}
   L.raf=requestAnimationFrame(tick);
 }
 function judge(f,dt){
@@ -648,6 +656,14 @@ function showTarget(n,bub){
 function micNote(){
   const el=$('#micnote');if(!el)return;
   el.textContent=M.ok===false?'Das Mikrofon ist in dieser Ansicht gesperrt. Entscheide mit „Richtig“ oder „Daneben“ – oder öffne die App-Datei direkt im Browser, dann hört sie selbst zu.':M.on?'Mikrofon an: Der Ring füllt sich, solange der richtige Ton klingt.':'';
+}
+let mwT=0;
+function micWatch(now,f){
+  if(now-mwT<250)return;mwT=now;const el=$('#micnote');if(!el)return;
+  const deaf=M.on&&now-M.t0>2500&&now-(M.heard||0)>2500;
+  if(DBG){el.style.display='block';el.textContent=`Audio: ${AC.state} · ${AC.sampleRate} Hz · Pegel ${(M.rms||0).toFixed(4)} · ${f?f.toFixed(1)+' Hz':'kein Ton'}`;return}
+  if(deaf!==!!M.deaf){M.deaf=deaf;if(deaf&&AC.state!=='running')AC.resume().catch(()=>{});
+    el.style.display=deaf?'block':'';el.textContent=deaf?'Ich höre gerade nichts. Tippe einmal auf den Bildschirm. Hilft das nicht: Seite neu laden und das Mikrofon erlauben (iPad: Einstellungen → Apps → Safari → Mikrofon).':'';if(!deaf)micNote()}
 }
 async function ensureMic(){if(M.ok===null||!M.on){ac();await micOn()}micNote()}
 
