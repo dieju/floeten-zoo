@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flöten-Zoo</title>
-<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
+<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Zu jedem Ton erscheinen Griffbild und Note auf den Notenlinien, ein falsch gespielter Ton wird rot daneben gezeigt. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
 <script src="config.js"></script>
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format('woff2')}
@@ -208,6 +208,11 @@ svg.ani.sad{animation:shake .35s ease}
 .codebox{margin-top:16px;background:var(--uebt);border-radius:18px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .codebox b{font:800 30px/1 'Baloo 2',sans-serif;letter-spacing:.04em}
 .codebox small{flex-basis:100%;color:var(--soft)}
+.staffbox{display:flex;justify-content:center;color:var(--ink)}
+.staff{width:100%;max-width:230px;height:auto}
+.ppanel .staff{max-width:170px}
+.staffbox.sm .staff{max-width:150px}
+@media(max-width:780px){.ppanel .staff{max-width:140px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -316,6 +321,29 @@ function grip(n){
   h+=dbl(246,f[6])+dbl(278,f[7]);
   h+=`<text x="106" y="122" font-size="14" fill="currentColor" font-family="Nunito,sans-serif" font-weight="700">links</text><text x="106" y="222" font-size="14" fill="currentColor" font-family="Nunito,sans-serif" font-weight="700">rechts</text></svg>`;
   return h;
+}
+
+/* ---------- Notenlinien (Violinschlüssel, notierte Tonhöhe) ---------- */
+const PC=[[0,''],[0,'#'],[1,''],[1,'#'],[2,''],[3,''],[3,'#'],[4,''],[4,'#'],[5,''],[6,'b'],[6,'']];
+function spell(w){const [l,a]=PC[((w%12)+12)%12];return{st:l+(Math.floor(w/12)-1)*7-30,acc:a}}
+function noteG(x,sp,col){
+  const st=sp.st,acc=sp.acc;if(st<-6||st>14)return'';
+  const y=80-st*5;let s='';
+  for(let k=-2;k>=st;k-=2)s+=`<path d="M${x-11} ${80-k*5}h22" stroke="currentColor" stroke-width="1.4"/>`;
+  for(let k=10;k<=st;k+=2)s+=`<path d="M${x-11} ${80-k*5}h22" stroke="currentColor" stroke-width="1.4"/>`;
+  if(acc==='#')s+=`<g stroke="${col}" stroke-linecap="round"><path d="M${x-18} ${y-9}v18M${x-14} ${y-10}v18" stroke-width="1.5"/><path d="M${x-21} ${y-2}l10-3M${x-21} ${y+5}l10-3" stroke-width="3"/></g>`;
+  if(acc==='b')s+=`<path d="M${x-18} ${y-15}V${y+4}c7-2 9-9 3-10c-2 0-3 1-3 2" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.8" transform="rotate(-20 ${x} ${y})" fill="${col}"/>`;
+  s+=st<4?`<path d="M${x+6} ${y-1}V${y-33}" stroke="${col}" stroke-width="1.8"/>`:`<path d="M${x-6} ${y+1}V${y+33}" stroke="${col}" stroke-width="1.8"/>`;
+  return s;
+}
+function staffSVG(n,heard,kind){
+  const W=150;
+  let h=[40,50,60,70,80].map(y=>`<path d="M4 ${y}H${W-4}" stroke="currentColor" stroke-width="1.4"/>`).join('');
+  h+=`<path d="M27 97C31 100 37 97 36 88L28 30C27 20 36 14 39 22C42 31 33 40 25 48C15 58 15 80 31 80C43 80 45 62 33 60C24 59 21 70 30 73" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="96" r="3.5" fill="currentColor"/>`;
+  if(n)h+=noteG(heard!=null?84:98,spell(n.w),kind==='good'||kind==='yay'?'var(--ok)':'currentColor');
+  if(n&&heard!=null)h+=noteG(126,spell(heard-12),'var(--bad)');
+  return `<svg viewBox="0 0 ${W} 112" class="staff" role="img" aria-label="${n?'Note '+esc(lbl(n))+(heard!=null?', rot: der gespielte Ton':''):'Notenlinien'}">${h}</svg>`;
 }
 
 const STAR=`<svg viewBox="0 0 24 24" class="star" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffb800" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
@@ -592,6 +620,7 @@ function fb(kind,x){
   el.innerHTML=`${IC[kind]}<div><b>${esc(t)}</b><span>${esc(s)}</span></div>`;
   const mood=kind==='good'?'happy':kind==='bad'?'sad':kind==='yay'?'yay':'listen';
   const ta=$('#tani');if(ta&&ta.dataset.m!==mood){ta.dataset.m=mood;ta.innerHTML=ani(n.a,mood)}
+  const sb=$('#staff');if(sb)sb.innerHTML=staffSVG(n,kind==='bad'&&x!=null&&x!==L.tgt?x:null,kind);
 }
 function stageHTML(coverBtn,coverAct,coverSub){
   return `<div class="stage">
@@ -602,6 +631,7 @@ function stageHTML(coverBtn,coverAct,coverSub){
   </div>
   <div class="card side">
     <div class="nhead"><div class="nname" id="nname"></div><div id="grip"></div></div>
+    <div class="staffbox" id="staff"></div>
     <div class="row" style="margin:0"><button class="btn alt" data-act="hear">Ton anhören</button></div>
     <div id="fb" class="fb wait" aria-live="polite"></div>
     <p class="micnote" id="micnote"></p>
@@ -650,7 +680,7 @@ function vKid(id){
   app.innerHTML=`<div class="wrap"><div class="kidtop">
    <div class="card"><div class="me">${ani(k.animal,'yay')}<div><h1>${esc(k.name)}</h1><p class="pts">${STAR} ${k.points||0} Punkte</p><p class="muted" style="margin:0">${c} von ${N.length} Tönen${k.last?' · zuletzt geübt am '+esc(deDate(k.last)):''}</p></div></div>
     <div class="row"><a class="btn big" href="#spiele-${esc(k.id)}">Spielen</a>${isKid()?'':`<button class="btn alt" data-act="edit" data-id="${esc(k.id)}">Bearbeiten</button>`}</div>${codeBox(k)}</div>
-   <div class="card"><h2>Nächster Schritt</h2><div class="next">${ns.n?ani(ns.n.a):ani(k.animal,'yay')}<p style="margin:0;flex:1 1 200px">${esc(ns.txt)}</p>${ns.n?grip(ns.n):''}</div>
+   <div class="card"><h2>Nächster Schritt</h2><div class="next">${ns.n?ani(ns.n.a):ani(k.animal,'yay')}<p style="margin:0;flex:1 1 200px">${esc(ns.txt)}</p>${ns.n?grip(ns.n)+`<div class="staffbox sm">${staffSVG(ns.n,null,'wait')}</div>`:''}</div>
     ${isKid()?(k.memo?`<h3 style="margin-top:16px">Hausaufgabe</h3><p class="msg">${esc(k.memo)}</p>`:''):`<label for="memo">${S.sb?'Hausaufgabe / Notiz (sieht das Kind zu Hause auch)':'Notiz der Lehrkraft (Hausaufgabe, Lieder, Tipps)'}</label><textarea id="memo" data-id="${esc(k.id)}" placeholder="z. B. „Alle meine Entchen“ mit G, A, H üben">${esc(k.memo||'')}</textarea>`}</div>
   </div>
   <div class="card" style="margin-top:20px"><h2>Tierweg: ${c} von ${N.length} Tönen</h2><span class="bar"><i style="width:${Math.round(c/N.length*100)}%"></i></span>
@@ -784,6 +814,7 @@ function playersHTML(ids,turn,sc,cpuA){return ids.map((id,i)=>{const p=who(id,cp
 const optBtn=(act,id,label,an,on)=>`<button class="opt${on?' on':''}" data-act="${act}" data-id="${esc(id)}" aria-pressed="${on}">${ani(an)}${esc(label)}</button>`;
 function panelHTML(){
   return `<div class="card side ppanel"><div class="ptop"><div class="ringwrap">${RING}<div class="tani" id="tani"></div></div><div style="flex:1 1 150px"><p class="bubble" id="bub"></p><div class="nname" id="nname"></div></div><div id="grip"></div></div>
+  <div class="staffbox" id="staff"></div>
   <div class="row" style="margin:0"><button class="btn alt" data-act="hear">Ton anhören</button></div>
   <div id="fb" class="fb wait" aria-live="polite"></div><p class="micnote" id="micnote"></p>
   <div class="teach"><span>Lehrkraft:</span><button class="btn ok sm" data-act="tOk">Richtig</button><button class="btn bad sm" data-act="tBad">Daneben</button><button class="btn alt sm" data-act="skip">Überspringen</button></div></div>`;
@@ -793,6 +824,7 @@ function idle(a,bub,t,s){
   stopListen();L.note=null;ring(0);
   const ta=$('#tani');if(ta){ta.dataset.m='i';ta.innerHTML=ani(a)}
   $('#bub').textContent=bub;$('#nname').textContent='';$('#grip').innerHTML='';
+  const sb=$('#staff');if(sb)sb.innerHTML=staffSVG(null);
   fbMsg('wait',t,s);
 }
 function prevRuf(){return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true"><circle cx="110" cy="80" r="68" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M110 12A68 68 0 0 1 172 108" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="round"/>${at(ani('affe','yay'),62,32,96)}</svg>`}
