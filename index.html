@@ -333,7 +333,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.3 · 19.12.2026';
+const VERSION='1.4 · 19.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Mikrofon-Test & Stimmgerät ---------- */
@@ -358,7 +358,7 @@ async function micTest(){
   const loop=now=>{MT=0;if(V.h!=='mikro'||!M.on||!$('#mtdiag'))return;fr++;
     let f=null,err='';try{readBuf();f=yin(M.buf,AC.sampleRate)}catch(e){err=e.message}
     const r=M.rms||0;pk=Math.max(pk*.995,r);
-    $('#mtlvl').style.width=Math.min(100,Math.sqrt(r)*260)+'%';
+    $('#mtlvl').style.width=Math.max(0,Math.min(100,(Math.log10(r||1e-6)+4)/3.3*100))+'%';
     if(f){const m=69+12*Math.log2(f/ST.a4);hist.push(m);if(hist.length>5)hist.shift()}else hist.length=0;
     let key='none';
     if(hist.length>=3){const mm=[...hist].sort((a,b)=>a-b)[hist.length>>1],n=Math.round(mm),ct=Math.round((mm-n)*100),w=n-12;
@@ -373,7 +373,7 @@ async function micTest(){
       d.textContent=[`Audio: ${AC.state} · ${AC.sampleRate} Hz · ${Math.round(fr*1000/(now-t0))} Messungen/s`,
         `Mikrofon: ${tr?tr.label||'ohne Namen':'–'} (${tr?tr.readyState+(tr.muted?', stummgeschaltet':''):'–'})`,
         `Einstellungen: Abtastrate ${cs.sampleRate||'?'} · Echo ${cs.echoCancellation} · Rauschfilter ${cs.noiseSuppression} · Autopegel ${cs.autoGainControl}`,
-        `Pegel: ${r.toFixed(4)} (Spitze ${pk.toFixed(4)}, Schwelle 0.0080)`,
+        `Pegel: ${r.toFixed(4)} (Spitze ${pk.toFixed(4)}, Schwelle ${(M.gate||0).toFixed(4)}, Grundrauschen ${(M.nf||0).toFixed(4)})`,
         `Erkannt: ${f?f.toFixed(1)+' Hz':'kein Ton'}${err?' · Fehler: '+err:''}${M.err?' · '+M.err:''}`,
         `App-Version: ${VERSION}`,`Gerät: ${navigator.userAgent}`].join('\n')}
     MT=requestAnimationFrame(loop)};
@@ -619,7 +619,7 @@ async function micOn(){
     M.stream=s;const src=c.createMediaStreamSource(s);M.an=c.createAnalyser();M.an.fftSize=2048;src.connect(M.an);
     /* Safari rechnet Knoten nur, wenn sie am Ausgang hängen: stumm (Lautstärke 0) anschließen */
     M.sink=c.createGain();M.sink.gain.value=0;M.an.connect(M.sink).connect(c.destination);
-    M.buf=new Float32Array(2048);M.on=true;M.ok=true;M.t0=performance.now();M.heard=0;
+    M.buf=new Float32Array(2048);M.on=true;M.ok=true;M.t0=performance.now();M.heard=0;M.nf=.001;
   }catch(e){M.ok=false;M.on=false;M.err=e&&((e.name||'')+' '+(e.message||'')).trim()}
   return M.ok;
 }
@@ -629,13 +629,17 @@ function micOff(){if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream
 const DBG=/[?&#]debug/.test(location.href);
 function yin(b,sr){
   let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];
-  M.rms=Math.sqrt(r/b.length);if(M.rms>.002)M.heard=performance.now();if(M.rms<.008)return null;
+  const rr=M.rms=Math.sqrt(r/b.length);if(rr>.0008)M.heard=performance.now();
+  /* Schwelle passt sich dem Grundrauschen an: leise Mikrofone (iPad) werden trotzdem gehört */
+  if(!M.nf)M.nf=.001;if(rr<M.nf)M.nf=M.nf*.8+rr*.2;
+  M.gate=Math.max(.0012,Math.min(.008,M.nf*3));
+  if(rr<M.gate){M.nf=M.nf*.999+rr*.001;return null}
   const W=1024,tMin=Math.max(2,Math.floor(sr/2800)),tMax=Math.min(Math.ceil(sr/380),b.length-W-2);
   const c=new Float32Array(tMax+2);let run=0;c[0]=1;
   for(let t=1;t<=tMax+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;c[t]=run?s*t/run:1}
   let tau=-1;
   for(let t=tMin;t<=tMax;t++){if(c[t]<.15){while(t+1<=tMax&&c[t+1]<c[t])t++;tau=t;break}}
-  if(tau<1)return null;
+  if(tau<1){M.nf=M.nf*.995+rr*.005;return null}
   const a=c[tau-1],m=c[tau],z=c[tau+1],den=a-2*m+z;
   return sr/(tau+(den?(a-z)/(2*den):0));
 }
