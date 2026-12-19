@@ -213,6 +213,7 @@ svg.ani.sad{animation:shake .35s ease}
 .ppanel .staff{max-width:170px}
 .staffbox.sm .staff{max-width:150px}
 @media(max-width:780px){.ppanel .staff{max-width:140px}}
+.ver{font-weight:700}
 .mtwrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px;min-height:110px}
 .mtani{width:96px}.mtani:empty{display:none}
 .mtnote{font:800 64px/1 'Baloo 2',system-ui,sans-serif;text-align:center}
@@ -247,7 +248,7 @@ svg.ani.sad{animation:shake .35s ease}
       <div><label for="sgr">Griffweise</label><select id="sgr"><option value="barock">Barock (meistens)</option><option value="deutsch">Deutsch</option></select></div>
     </div>
     <p class="row"><a class="btn alt sm" href="#mikro">Mikrofon testen · Stimmgerät</a></p>
-    <p class="note muted"><span id="store">Speicher wird verbunden …</span> <span id="acct"></span></p>
+    <p class="note muted"><span class="ver" id="ver"></span><span id="store">Speicher wird verbunden …</span> <span id="acct"></span></p>
   </div>
 </footer>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"></div>
@@ -331,6 +332,10 @@ function grip(n){
   return h;
 }
 
+/* ---------- Version: bei jeder Änderung hochzählen ---------- */
+const VERSION='1.3 · 19.12.2026';
+$('#ver').textContent='Version '+VERSION+' · ';
+
 /* ---------- Mikrofon-Test & Stimmgerät ---------- */
 const DE=['C','Cis','D','Es','E','F','Fis','G','Gis','A','B','H'];
 let MT=0;
@@ -370,7 +375,7 @@ async function micTest(){
         `Einstellungen: Abtastrate ${cs.sampleRate||'?'} · Echo ${cs.echoCancellation} · Rauschfilter ${cs.noiseSuppression} · Autopegel ${cs.autoGainControl}`,
         `Pegel: ${r.toFixed(4)} (Spitze ${pk.toFixed(4)}, Schwelle 0.0080)`,
         `Erkannt: ${f?f.toFixed(1)+' Hz':'kein Ton'}${err?' · Fehler: '+err:''}${M.err?' · '+M.err:''}`,
-        `Gerät: ${navigator.userAgent}`].join('\n')}
+        `App-Version: ${VERSION}`,`Gerät: ${navigator.userAgent}`].join('\n')}
     MT=requestAnimationFrame(loop)};
   MT=requestAnimationFrame(loop);
 }
