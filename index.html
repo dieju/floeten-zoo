@@ -333,7 +333,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.4 · 19.12.2026';
+const VERSION='1.5 · 19.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Mikrofon-Test & Stimmgerät ---------- */
@@ -611,7 +611,11 @@ function tone(fr,dur=1.2,vol=.22,type='triangle',at=0){
 const jingle=()=>[0,4,7,12].forEach((s,i)=>tone(784*2**(s/12),.16,.18,'square',i*.11));
 const M={stream:null,an:null,buf:null,on:false,ok:null};
 async function micOn(){
+  if(M.busy)return M.ok;M.busy=true;
   try{
+    /* Safari liefert nach erneutem Einschalten oft nur Stille, wenn der alte Audio-Kontext weiterläuft: frisch anlegen (noch innerhalb des Antippens) */
+    if(M.used&&AC){try{AC.close()}catch(e){}AC=null}
+    M.used=true;
     const c=ac();
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     /* Safari (iPad/iPhone): nach der Mikrofon-Freigabe steht der Audio-Kontext oft wieder auf „suspended“/„interrupted“ */
@@ -621,12 +625,16 @@ async function micOn(){
     M.sink=c.createGain();M.sink.gain.value=0;M.an.connect(M.sink).connect(c.destination);
     M.buf=new Float32Array(2048);M.on=true;M.ok=true;M.t0=performance.now();M.heard=0;M.nf=.001;
   }catch(e){M.ok=false;M.on=false;M.err=e&&((e.name||'')+' '+(e.message||'')).trim()}
+  M.busy=false;
   return M.ok;
 }
 function micOff(){if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream=null;M.on=false;if(M.ok)M.ok=null;try{M.sink&&M.sink.disconnect()}catch(e){}M.sink=null}
 /* jede Berührung weckt den Audio-Kontext wieder auf (iPad nach Sperrbildschirm, Anruf, Siri …) */
-['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true}));
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(L.on&&!M.on&&M.ok!==false){ensureMic();return}if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true}));
 const DBG=/[?&#]debug/.test(location.href);
+/* Mikrofon bleibt an, solange die App offen ist; aus, sobald sie im Hintergrund ist */
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')micOff();else if(L.on){const el=$('#micnote');if(el){el.style.display='block';el.textContent='Tippe einmal auf den Bildschirm, dann hört die App wieder zu.'}}});
+addEventListener('pagehide',()=>micOff());
 function yin(b,sr){
   let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];
   const rr=M.rms=Math.sqrt(r/b.length);if(rr>.0008)M.heard=performance.now();
@@ -868,7 +876,7 @@ function bNext(){
   if(B.phase!=='play'||V.h!=='battle')return;
   stopListen();B.state='ready';B.note=null;B.turn++;
   if(B.turn>=B.ids.length){B.turn=0;B.r++}
-  if(B.r>=B.rounds){B.phase='end';micOff()}
+  if(B.r>=B.rounds){B.phase='end'}
   vBattle();
 }
 function bEnd(){
@@ -1177,7 +1185,7 @@ document.addEventListener('click',e=>{
   else if(a==='xAgain'){TT.first=1-TT.first;tttStart()}
   else if(a==='xCell')tttCell(+t.dataset.i);
   else if(a==='bGo')bGo();
-  else if(a==='bQuit'){stopListen();micOff();B.phase=Object.keys(B.scores).length?'end':'setup';vBattle()}
+  else if(a==='bQuit'){stopListen();B.phase=Object.keys(B.scores).length?'end':'setup';vBattle()}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
@@ -1207,7 +1215,6 @@ function changed(){
 function route(){
   stopListen();clearInterval(BT.iv);clearTimeout(BT.to);
   const h=decodeURIComponent(location.hash.slice(1));
-  if(!(/^(spiel|memory|ttt)-/.test(h)||h==='battle'||h==='mikro'))micOff();
   if(MT&&h!=='mikro'){cancelAnimationFrame(MT);MT=0}
   if(!h.startsWith('spiel-'))G=null;
   if(!h.startsWith('memory-'))MM=null;
