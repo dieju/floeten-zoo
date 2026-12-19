@@ -213,6 +213,13 @@ svg.ani.sad{animation:shake .35s ease}
 .ppanel .staff{max-width:170px}
 .staffbox.sm .staff{max-width:150px}
 @media(max-width:780px){.ppanel .staff{max-width:140px}}
+.mtwrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px;min-height:110px}
+.mtani{width:96px}.mtani:empty{display:none}
+.mtnote{font:800 64px/1 'Baloo 2',system-ui,sans-serif;text-align:center}
+.mtcent{text-align:center;min-height:1.4em;font-size:18px;color:var(--soft)}
+.mtbar{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin:14px 0}
+.mtbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.mtdiag{white-space:pre-wrap;word-break:break-word;font-size:13px;background:var(--line);padding:12px;border-radius:12px;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -239,6 +246,7 @@ svg.ani.sad{animation:shake .35s ease}
       <div><label for="sa4">Kammerton der Flöten</label><select id="sa4"><option value="440">a' = 440 Hz</option><option value="442">a' = 442 Hz (die meisten Schulflöten)</option><option value="443">a' = 443 Hz</option></select></div>
       <div><label for="sgr">Griffweise</label><select id="sgr"><option value="barock">Barock (meistens)</option><option value="deutsch">Deutsch</option></select></div>
     </div>
+    <p class="row"><a class="btn alt sm" href="#mikro">Mikrofon testen · Stimmgerät</a></p>
     <p class="note muted"><span id="store">Speicher wird verbunden …</span> <span id="acct"></span></p>
   </div>
 </footer>
@@ -321,6 +329,50 @@ function grip(n){
   h+=dbl(246,f[6])+dbl(278,f[7]);
   h+=`<text x="106" y="122" font-size="14" fill="currentColor" font-family="Nunito,sans-serif" font-weight="700">links</text><text x="106" y="222" font-size="14" fill="currentColor" font-family="Nunito,sans-serif" font-weight="700">rechts</text></svg>`;
   return h;
+}
+
+/* ---------- Mikrofon-Test & Stimmgerät ---------- */
+const DE=['C','Cis','D','Es','E','F','Fis','G','Gis','A','B','H'];
+let MT=0;
+function vMic(){
+  app.innerHTML=`<div class="wrap"><section class="card mict"><h2>Mikrofon-Test & Stimmgerät</h2>
+  <p class="muted">Tippe auf „Start“, erlaube das Mikrofon und spiele einen langen Ton. Hier siehst du, was die App hört.</p>
+  <div class="row"><button class="btn" data-act="micTest">Start</button><a class="btn alt" href="#">Zurück</a></div>
+  <div class="mtwrap"><div class="mtani" id="mtani"></div><div><div class="mtnote" id="mtnote">–</div><div class="mtcent" id="mtcent"></div></div></div>
+  <div class="mtbar" aria-hidden="true"><i id="mtlvl"></i></div>
+  <div class="staffbox" id="staff">${staffSVG(null)}</div>
+  <pre class="mtdiag" id="mtdiag">Noch nicht gestartet.</pre></section></div>`;
+}
+async function micTest(){
+  ac();await micOn();
+  const d=$('#mtdiag');if(!d)return;
+  if(!M.on){d.textContent='Mikrofon nicht verfügbar: '+(M.err||'Zugriff verweigert oder nicht unterstützt');return}
+  if(MT)cancelAnimationFrame(MT);
+  const hist=[];let pk=0,t=0,fr=0,t0=performance.now(),last='';
+  const tr=M.stream.getAudioTracks()[0],cs=tr&&tr.getSettings?tr.getSettings():{};
+  const loop=now=>{MT=0;if(V.h!=='mikro'||!M.on||!$('#mtdiag'))return;fr++;
+    let f=null,err='';try{readBuf();f=yin(M.buf,AC.sampleRate)}catch(e){err=e.message}
+    const r=M.rms||0;pk=Math.max(pk*.995,r);
+    $('#mtlvl').style.width=Math.min(100,Math.sqrt(r)*260)+'%';
+    if(f){const m=69+12*Math.log2(f/ST.a4);hist.push(m);if(hist.length>5)hist.shift()}else hist.length=0;
+    let key='none';
+    if(hist.length>=3){const mm=[...hist].sort((a,b)=>a-b)[hist.length>>1],n=Math.round(mm),ct=Math.round((mm-n)*100),w=n-12;
+      const z=N.find(x=>snd(x)===n),ok=Math.abs(ct)<=15;
+      key=n+':'+ct;
+      $('#mtnote').textContent=z?lbl(z):DE[((w%12)+12)%12];
+      $('#mtcent').textContent=(ct>0?'+':'')+ct+' Cent · '+(ok?'sauber':ct>0?'etwas zu hoch':'etwas zu tief')+(z?'':' · kein Zoo-Ton');
+      const tk=z?z.a:'';if($('#mtani').dataset.k!==tk){$('#mtani').dataset.k=tk;$('#mtani').innerHTML=z?ani(z.a,'happy'):''}
+      if(last!==n+''+ok){last=n+''+ok;$('#staff').innerHTML=staffSVG(z||{w,name:DE[((w%12)+12)%12]},null,ok?'good':'wait')}
+    }else if(last!==''){last='';$('#mtnote').textContent='–';$('#mtcent').textContent='';$('#mtani').innerHTML='';$('#mtani').dataset.k='';$('#staff').innerHTML=staffSVG(null)}
+    if(now-t>300){t=now;
+      d.textContent=[`Audio: ${AC.state} · ${AC.sampleRate} Hz · ${Math.round(fr*1000/(now-t0))} Messungen/s`,
+        `Mikrofon: ${tr?tr.label||'ohne Namen':'–'} (${tr?tr.readyState+(tr.muted?', stummgeschaltet':''):'–'})`,
+        `Einstellungen: Abtastrate ${cs.sampleRate||'?'} · Echo ${cs.echoCancellation} · Rauschfilter ${cs.noiseSuppression} · Autopegel ${cs.autoGainControl}`,
+        `Pegel: ${r.toFixed(4)} (Spitze ${pk.toFixed(4)}, Schwelle 0.0080)`,
+        `Erkannt: ${f?f.toFixed(1)+' Hz':'kein Ton'}${err?' · Fehler: '+err:''}${M.err?' · '+M.err:''}`,
+        `Gerät: ${navigator.userAgent}`].join('\n')}
+    MT=requestAnimationFrame(loop)};
+  MT=requestAnimationFrame(loop);
 }
 
 /* ---------- Notenlinien (Violinschlüssel, notierte Tonhöhe) ---------- */
@@ -563,7 +615,7 @@ async function micOn(){
     /* Safari rechnet Knoten nur, wenn sie am Ausgang hängen: stumm (Lautstärke 0) anschließen */
     M.sink=c.createGain();M.sink.gain.value=0;M.an.connect(M.sink).connect(c.destination);
     M.buf=new Float32Array(2048);M.on=true;M.ok=true;M.t0=performance.now();M.heard=0;
-  }catch(e){M.ok=false;M.on=false}
+  }catch(e){M.ok=false;M.on=false;M.err=e&&((e.name||'')+' '+(e.message||'')).trim()}
   return M.ok;
 }
 function micOff(){if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream=null;M.on=false;if(M.ok)M.ok=null;try{M.sink&&M.sink.disconnect()}catch(e){}M.sink=null}
@@ -591,7 +643,7 @@ function stopListen(){L.on=false;if(L.raf)cancelAnimationFrame(L.raf);L.raf=0}
 function tick(now){
   L.raf=0;if(!L.on)return;
   const dt=Math.min(100,now-L.last);L.last=now;
-  if(M.on&&M.an&&now>L.mute){M.an.getFloatTimeDomainData(M.buf);const f=yin(M.buf,AC.sampleRate);judge(f,dt);micWatch(now,f)}
+  if(M.on&&M.an&&now>L.mute){try{readBuf();const f=yin(M.buf,AC.sampleRate);judge(f,dt);micWatch(now,f)}catch(e){M.err=e.message}}
   L.raf=requestAnimationFrame(tick);
 }
 function judge(f,dt){
@@ -657,6 +709,7 @@ function micNote(){
   const el=$('#micnote');if(!el)return;
   el.textContent=M.ok===false?'Das Mikrofon ist in dieser Ansicht gesperrt. Entscheide mit „Richtig“ oder „Daneben“ – oder öffne die App-Datei direkt im Browser, dann hört sie selbst zu.':M.on?'Mikrofon an: Der Ring füllt sich, solange der richtige Ton klingt.':'';
 }
+function readBuf(){const a=M.an;if(a.getFloatTimeDomainData)a.getFloatTimeDomainData(M.buf);else{const u=M.u8||(M.u8=new Uint8Array(a.fftSize));a.getByteTimeDomainData(u);for(let i=0;i<u.length;i++)M.buf[i]=(u[i]-128)/128}}
 let mwT=0;
 function micWatch(now,f){
   if(now-mwT<250)return;mwT=now;const el=$('#micnote');if(!el)return;
@@ -1098,6 +1151,7 @@ document.addEventListener('click',e=>{
   else if(a==='again'){vGame(G.kid);gameStart()}
   else if(a==='focus'){if(!G)return;G.focus=t.dataset.n||null;document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b===t));if(G.started){stopListen();gameRound()}else{const k=getKid(G.kid);G.note=pick(k,null,G.focus);showTarget(G.note)}}
   else if(a==='hear'){if(L.note){ac();L.mute=performance.now()+1500;L.hold=0;tone(hz(snd(L.note)),1.2)}}
+  else if(a==='micTest'){micTest()}
   else if(a==='tOk'){if(L.on&&L.ok){const cb=L.ok;L.on=false;cb()}}
   else if(a==='tBad'){if(L.on){fbKey='';fb('bad',null)}}
   else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else gameSkip()}
@@ -1144,7 +1198,8 @@ function changed(){
 function route(){
   stopListen();clearInterval(BT.iv);clearTimeout(BT.to);
   const h=decodeURIComponent(location.hash.slice(1));
-  if(!(/^(spiel|memory|ttt)-/.test(h)||h==='battle'))micOff();
+  if(!(/^(spiel|memory|ttt)-/.test(h)||h==='battle'||h==='mikro'))micOff();
+  if(MT&&h!=='mikro'){cancelAnimationFrame(MT);MT=0}
   if(!h.startsWith('spiel-'))G=null;
   if(!h.startsWith('memory-'))MM=null;
   if(TT)clearTimeout(TT.tm);
@@ -1156,7 +1211,7 @@ function route(){
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===sec));
   document.body.classList.toggle('kidmode',isKid());
   if(S.mode==='login'){vLogin();window.scrollTo(0,0);return}
-  if(isKid()){const me=[...S.kids.values()][0];if(me&&!/^(kind|spiel|spiele|memory|ttt)-/.test(h)){location.replace('#kind-'+me.id);return}}
+  if(isKid()){const me=[...S.kids.values()][0];if(me&&!/^(kind|spiel|spiele|memory|ttt)-/.test(h)&&h!=='mikro'){location.replace('#kind-'+me.id);return}}
   if(h.startsWith('kind-'))vKid(h.slice(5));
   else if(h.startsWith('spiel-'))vGame(h.slice(6));
   else if(h.startsWith('spiele-'))vHub(h.slice(7));
@@ -1164,6 +1219,7 @@ function route(){
   else if(h.startsWith('ttt-'))vTtt(h.slice(4));
   else if(h==='battle')vBattle();
   else if(h==='uebersicht')vOver();
+  else if(h==='mikro')vMic();
   else vKids();
   window.scrollTo(0,0);
 }
