@@ -372,7 +372,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.7 · 20.12.2026';
+const VERSION='1.8 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
@@ -393,12 +393,22 @@ function metUI(){
   const bi=$('#mbtni');if(bi.dataset.k!==p[0]){bi.dataset.k=p[0];bi.innerHTML=ani(p[0],'happy')}
 }
 function metSetBpm(b){MET.bpm=Math.max(40,Math.min(208,Math.round(b)));metSave();metUI()}
+/* Holzblock-„Tock“: kräftiges Knacken (gefiltertes Rauschen, klingt auch auf Handy-Lautsprechern)
+   plus tiefer Körper unter 380 Hz. Beides hat keine Tonhöhe im Flötenbereich, stört die Tonerkennung also nicht. */
+function metBuf(c,acc){
+  const sr=c.sampleRate,n=Math.floor(sr*.09),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);
+  const fc=acc?2600:1800,F=2*Math.sin(Math.PI*fc/sr),q=1/1.2,fb=acc?340:290;let lo=0,bp=0,pk=0;
+  for(let i=0;i<n;i++){const t=i/sr,x=(Math.random()*2-1)*Math.exp(-t/.03);
+    lo+=F*bp;const hi=x-lo-q*bp;bp+=F*hi;
+    d[i]=Math.tanh(1.8*(bp*1.0+.6*Math.sin(2*Math.PI*fb*t)*Math.exp(-t/.035)*Math.min(1,t/.002)));pk=Math.max(pk,Math.abs(d[i]))}
+  for(let i=0;i<n;i++)d[i]*=.95/pk;
+  return b;
+}
 function metClick(c,t,acc){
-  /* kurzes Holzblock-„Tock“ aus gefiltertem Rauschen: hat keine Tonhöhe, stört die Tonerkennung nicht */
-  if(!MET.nb||MET.nb.sampleRate!==c.sampleRate){const n=Math.floor(c.sampleRate*.06),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.009));MET.nb=b}
-  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
-  s.buffer=MET.nb;f.type='bandpass';f.frequency.value=acc?2400:1500;f.Q.value=1.6;g.gain.value=acc?2.6:1.7;
-  s.connect(f).connect(g).connect(c.destination);s.start(t);
+  if(!MET.bf||MET.bf.sr!==c.sampleRate)MET.bf={sr:c.sampleRate,a:metBuf(c,true),n:metBuf(c,false)};
+  const s=c.createBufferSource(),g=c.createGain();
+  s.buffer=acc?MET.bf.a:MET.bf.n;g.gain.value=acc?1:.8;
+  s.connect(g).connect(c.destination);s.start(t);
 }
 function metBeat(b){
   if(!MET.on)return;
@@ -761,7 +771,7 @@ function tick(now){
   L.raf=requestAnimationFrame(tick);
 }
 function judge(f,dt){
-  if(!f){L.hist=[];L.sil+=dt;if(L.sil>250){L.hold=0;ring(0);fb('wait')}return}
+  if(!f){L.hist=[];L.sil+=dt;if(L.sil>150)L.ws=0;if(L.sil>250){L.hold=0;ring(0);fb('wait')}return}
   L.sil=0;
   const m=69+12*Math.log2(f/ST.a4);L.hist.push(m);if(L.hist.length>5)L.hist.shift();
   const mm=[...L.hist].sort((a,b)=>a-b)[L.hist.length>>1];
