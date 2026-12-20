@@ -410,7 +410,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='2.1 · 20.12.2026';
+const VERSION='2.2 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
@@ -719,7 +719,7 @@ function dStart(sid){
     <div class="dprog" id="dprog" aria-label="Fortschritt">${sg.play.map(()=>'<i></i>').join('')}</div>
     <p class="bubble" id="dbub">Spiel den ersten Ton!</p>
     <div class="row center"><button class="msw" role="switch" aria-checked="${DU.acc}" aria-labelledby="dacl" data-act="dAcc"><i></i></button><span id="dacl" class="lbl">Zweite Stimme beim Anhören</span></div>
-    <div class="row center"><button class="btn alt" data-act="dListen">Ganzes Lied anhören</button><button class="btn alt" data-act="dRestart">Von vorn</button></div>
+    <div class="row center"><button class="btn alt" id="dplay" data-act="dListen" aria-pressed="false">Ganzes Lied anhören</button><button class="btn alt" data-act="dRestart">Von vorn</button><button class="btn alt" data-act="dList">Lied beenden</button></div>
   </div>${panelHTML()}</div>`;
   dAsk();
 }
@@ -743,18 +743,32 @@ function dOk(){
   dPlayAll(700);
 }
 function dPlayAll(delay=0){
-  if(!DU||!DU.song)return;stopListen();
+  if(!DU||!DU.song)return;stopListen();dStopAudio();
   const c=ac();if(!c)return;const beat=60/(DU.song.cat==='weihnacht'?88:96);let t=delay/1000;
+  /* zwei getrennte Lautstärkeregler: Melodie und zweite Stimme – der Schalter wirkt so auch während des Liedes */
+  const mel=c.createGain(),acc=c.createGain();mel.connect(c.destination);acc.connect(c.destination);acc.gain.value=DU.acc?1:0;
+  const os=[];DU.pb={mel,acc,os};
   for(const it of DU.song.notes){
-    const d=it.d*beat;if(!it.n){t+=d;continue}tone(hz(snd(it.n)),d*.92,.2,'triangle',t);
-    if(DU.acc)chordFor(DU.song,it.n).forEach((m,i)=>tone(hz(m),d*.95,i?.07:.1,'sine',t));
+    const d=it.d*beat;if(!it.n){t+=d;continue}
+    os.push(tone(hz(snd(it.n)),d*.92,.2,'triangle',t,mel));
+    chordFor(DU.song,it.n).forEach((m,i)=>os.push(tone(hz(m),d*.95,i?.07:.1,'sine',t,acc)));
     t+=d;
   }
-  L.mute=performance.now()+t*1000+300;
-  clearTimeout(DU.tm);DU.tm=setTimeout(()=>{if(!DU||!DU.song)return;
-    if(DU.done){$('#dbub').textContent='Toll gespielt!';const k=getKid(DU.kid);
-      $('#stg').insertAdjacentHTML('beforeend',`<div class="card done" style="margin-top:18px">${ani(k?k.animal:'baer','yay')}<h2>Super Duett${k?', '+esc(k.name):''}!</h2><p class="big">${STAR} +${DU.got} Punkte</p>${DU.msgs.map(m=>`<p class="msg">${esc(m)}</p>`).join('')}<div class="row"><button class="btn big" data-act="dRestart">Nochmal</button><button class="btn alt" data-act="dList">Anderes Lied</button><a class="btn alt" href="#spiele-${esc(DU.kid)}">Andere Spiele</a></div></div>`);DU.msgs=[]}
-    else dAsk()},t*1000+200);
+  L.mute=performance.now()+t*1000+300;dPlayUI(true);
+  clearTimeout(DU.tm);DU.tm=setTimeout(()=>{DU.pb=null;dAfterPlay()},t*1000+200);
+}
+function dStopAudio(){
+  if(!DU||!DU.pb)return;const {mel,acc,os}=DU.pb,c=AC;DU.pb=null;clearTimeout(DU.tm);
+  try{const t=c.currentTime;[mel,acc].forEach(g=>{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.04)});
+    os.forEach(o=>{try{o&&o.stop(t+.05)}catch(e){}});setTimeout(()=>{try{mel.disconnect();acc.disconnect()}catch(e){}},120)}catch(e){}
+  L.mute=0;dPlayUI(false);
+}
+function dPlayUI(on){const b=$('#dplay');if(!b)return;b.textContent=on?'Stopp':'Ganzes Lied anhören';b.classList.toggle('bad',on);b.classList.toggle('alt',!on);b.setAttribute('aria-pressed',String(on))}
+function dAfterPlay(){
+  if(!DU||!DU.song)return;dPlayUI(false);
+  if(DU.done){if($('#stg .card.done'))return;$('#dbub').textContent='Toll gespielt!';const k=getKid(DU.kid);
+    $('#stg').insertAdjacentHTML('beforeend',`<div class="card done" style="margin-top:18px">${ani(k?k.animal:'baer','yay')}<h2>Super Duett${k?', '+esc(k.name):''}!</h2><p class="big">${STAR} +${DU.got} Punkte</p>${DU.msgs.map(m=>`<p class="msg">${esc(m)}</p>`).join('')}<div class="row"><button class="btn big" data-act="dRestart">Nochmal</button><button class="btn alt" data-act="dList">Anderes Lied</button><a class="btn alt" href="#spiele-${esc(DU.kid)}">Andere Spiele</a></div></div>`);DU.msgs=[]}
+  else dAsk();
 }
 
 /* ---------- Notenlinien (Violinschlüssel, notierte Tonhöhe) ---------- */
@@ -990,11 +1004,11 @@ function silentKeep(on){ /* ältere iOS-Versionen ohne audioSession: stilles Aud
 }
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(navigator.audioSession&&navigator.audioSession.type==='auto')audioMode('playback');AC=new C()}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 const hz=m=>ST.a4*2**((m-69)/12);
-function tone(fr,dur=1.2,vol=.22,type='triangle',at=0){
+function tone(fr,dur=1.2,vol=.22,type='triangle',at=0,dest){
   const c=ac();if(!c)return;const t=c.currentTime+at;
   const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=fr;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+dur-.12);g.gain.linearRampToValueAtTime(0,t+dur);
-  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);
+  o.connect(g).connect(dest||c.destination);o.start(t);o.stop(t+dur+.05);return o;
 }
 const jingle=()=>[0,4,7,12].forEach((s,i)=>tone(784*2**(s/12),.16,.18,'square',i*.11));
 const M={stream:null,an:null,buf:null,on:false,ok:null};
@@ -1578,10 +1592,11 @@ document.addEventListener('click',e=>{
   else if(a==='aNote'){if(!AT)return;document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b===t));atNote(NB[t.dataset.n])}
   else if(a==='aGo'){if(!AT)return;ensureMic();atStart()}
   else if(a==='dSong'){if(!DU)return;ensureMic();dStart(t.dataset.s)}
-  else if(a==='dAcc'){if(!DU)return;DU.acc=!DU.acc;try{localStorage.setItem('floete-zoo.duett.acc',DU.acc?'1':'0')}catch(e){}t.setAttribute('aria-checked',String(DU.acc))}
-  else if(a==='dListen'){if(DU&&DU.song)dPlayAll()}
-  else if(a==='dRestart'){if(DU&&DU.song){clearTimeout(DU.tm);dStart(DU.song.id)}}
-  else if(a==='dList'){if(DU){const id=DU.kid,c=DU.cat;vDuett(id,c)}}
+  else if(a==='dAcc'){if(!DU)return;DU.acc=!DU.acc;try{localStorage.setItem('floete-zoo.duett.acc',DU.acc?'1':'0')}catch(e){}t.setAttribute('aria-checked',String(DU.acc));
+    if(DU.pb&&AC){const g=DU.pb.acc.gain,tt=AC.currentTime;g.cancelScheduledValues(tt);g.setValueAtTime(g.value,tt);g.linearRampToValueAtTime(DU.acc?1:0,tt+.06)}}
+  else if(a==='dListen'){if(!DU||!DU.song)return;if(DU.pb){dStopAudio();dAfterPlay()}else dPlayAll()}
+  else if(a==='dRestart'){if(DU&&DU.song){dStopAudio();clearTimeout(DU.tm);dStart(DU.song.id)}}
+  else if(a==='dList'){if(DU){dStopAudio();stopListen();const id=DU.kid,c=DU.cat;vDuett(id,c)}}
   else if(a==='metOpen')metOpen();
   else if(a==='metClose')metOpen(false);
   else if(a==='metToggle'){MET.on?metStop():metStart()}
@@ -1647,7 +1662,7 @@ function route(){
   if(!h.startsWith('ttt-'))TT=null;
   if(!h.startsWith('echo-')){eClear();EC=null}
   if(!h.startsWith('atem-'))AT=null;
-  if(DU){clearTimeout(DU.tm);DU=null}
+  if(DU){dStopAudio();clearTimeout(DU.tm);DU=null}
   L.hide=false;L.face=null;
   if(h==='battle'&&B.state==='go')B.state='ready';
   V.h=h;
