@@ -248,6 +248,10 @@ svg.ani.sad{animation:shake .35s ease}
 .met .chips button.on{background:var(--ink);color:var(--card)}
 .met .chips.txt button{padding:0 14px}
 .mgo{flex:1}
+.msw{position:relative;width:62px;height:36px;flex:none;border:0;border-radius:999px;background:var(--line);cursor:pointer;padding:0;transition:background .15s}
+.msw i{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .15s}
+.msw[aria-checked=true]{background:var(--ok)}.msw[aria-checked=true] i{transform:translateX(26px)}
+.msw:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 body{padding-bottom:96px}
 @media print{.mbtn,.met{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -287,6 +291,7 @@ body{padding-bottom:96px}
   <div class="mrow"><button class="btn alt sm" data-act="metAdd" data-v="-5" aria-label="5 langsamer">−5</button><button class="btn alt sm" data-act="metAdd" data-v="-1" aria-label="1 langsamer">−</button><input type="range" id="mrange" min="40" max="208" step="1" aria-label="Tempo"><button class="btn alt sm" data-act="metAdd" data-v="1" aria-label="1 schneller">+</button><button class="btn alt sm" data-act="metAdd" data-v="5" aria-label="5 schneller">+5</button></div>
   <div class="chips" id="mpre" role="group" aria-label="Tier-Tempo"></div>
   <div class="mrow"><span class="lbl">Takt</span><div class="chips txt" id="mbeats" role="group" aria-label="Taktart" style="margin:0"></div></div>
+  <div class="mrow"><span class="lbl" id="msndl">Ton</span><button class="msw" id="msnd" role="switch" aria-checked="true" aria-labelledby="msndl" data-act="metSnd"><i></i></button><span class="muted" id="msndt"></span></div>
   <div class="mrow"><button class="btn mgo" data-act="metToggle" id="mgo">Start</button><button class="btn alt" data-act="metTap" title="Mehrmals im gewünschten Tempo tippen">Tippen</button></div>
 </div>
 <button class="mbtn" id="mbtn" data-act="metOpen" aria-label="Takt-Tier (Metronom)" aria-expanded="false"><span id="mbtni"></span><span id="mbtnl">Takt</span></button>
@@ -372,15 +377,15 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.8 · 20.12.2026';
+const VERSION='1.9 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
 const MTK='floete-zoo.takt';
-const MET=Object.assign({bpm:80,beats:4},(()=>{try{return JSON.parse(localStorage.getItem(MTK))||{}}catch(e){return{}}})(),{on:false,beat:0,next:0,iv:0,ctx:null,nb:null,taps:[]});
+const MET=Object.assign({bpm:80,beats:4,snd:true},(()=>{try{return JSON.parse(localStorage.getItem(MTK))||{}}catch(e){return{}}})(),{on:false,beat:0,next:0,iv:0,ctx:null,nb:null,taps:[]});
 const MPRE=[['elefant',60,'Langsam wie der Elefant'],['baer',80,'Gemütlich wie der Bär'],['frosch',100,'Flott wie der Frosch'],['hase',120,'Schnell wie der Hase'],['affe',144,'Wild wie der Affe']];
 const mTier=b=>MPRE.reduce((a,p)=>Math.abs(p[1]-b)<Math.abs(a[1]-b)?p:a);
-function metSave(){try{localStorage.setItem(MTK,JSON.stringify({bpm:MET.bpm,beats:MET.beats}))}catch(e){}}
+function metSave(){try{localStorage.setItem(MTK,JSON.stringify({bpm:MET.bpm,beats:MET.beats,snd:MET.snd}))}catch(e){}}
 function metUI(){
   const p=mTier(MET.bpm);
   $('#mbpm').textContent=MET.bpm;$('#mrange').value=MET.bpm;$('#mname').textContent=p[2];
@@ -388,6 +393,7 @@ function metUI(){
   $('#mpre').innerHTML=MPRE.map(q=>`<button data-act="metSet" data-v="${q[1]}" class="${q[1]===MET.bpm?'on':''}" aria-label="${q[2]}, ${q[1]}">${ani(q[0])}${q[1]}</button>`).join('');
   $('#mbeats').innerHTML=[[1,'ohne'],[2,'2'],[3,'3'],[4,'4']].map(([v,t])=>`<button data-act="metBeats" data-v="${v}" class="${v===MET.beats?'on':''}" aria-label="${v===1?'ohne Betonung':v+'er-Takt'}">${t}</button>`).join('');
   const d=$('#mdots');d.className='mdots'+(MET.beats===1?' one':'');d.innerHTML='<i></i>'.repeat(MET.beats);
+  $('#msnd').setAttribute('aria-checked',String(MET.snd));$('#msndt').textContent=MET.snd?'Klick ist an':'Nur sichtbar – das Tier hüpft im Takt';
   $('#mgo').textContent=MET.on?'Stopp':'Start';$('#mgo').classList.toggle('bad',MET.on);
   $('#mbtn').classList.toggle('on',MET.on);$('#mbtnl').textContent=MET.on?MET.bpm:'Takt';
   const bi=$('#mbtni');if(bi.dataset.k!==p[0]){bi.dataset.k=p[0];bi.innerHTML=ani(p[0],'happy')}
@@ -420,7 +426,7 @@ function metTick(){
   const c=ac();if(!c)return;
   if(MET.ctx!==c||MET.next<c.currentTime-.05){MET.ctx=c;MET.next=c.currentTime+.06}
   while(MET.next<c.currentTime+.12){
-    const t=MET.next,b=MET.beat;metClick(c,t,b===0&&MET.beats>1);
+    const t=MET.next,b=MET.beat;if(MET.snd)metClick(c,t,b===0&&MET.beats>1);
     setTimeout(()=>metBeat(b),Math.max(0,(t-c.currentTime)*1000));
     MET.next+=60/MET.bpm;MET.beat=(MET.beat+1)%MET.beats;
   }
@@ -1283,6 +1289,7 @@ document.addEventListener('click',e=>{
   else if(a==='metSet')metSetBpm(+t.dataset.v);
   else if(a==='metBeats'){MET.beats=+t.dataset.v;MET.beat=0;metSave();metUI()}
   else if(a==='metTap')metTap();
+  else if(a==='metSnd'){MET.snd=!MET.snd;metSave();metUI()}
   else if(a==='tOk'){if(L.on&&L.ok){const cb=L.ok;L.on=false;cb()}}
   else if(a==='tBad'){if(L.on){fbKey='';fb('bad',null)}}
   else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else gameSkip()}
