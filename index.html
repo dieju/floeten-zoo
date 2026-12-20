@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flöten-Zoo</title>
-<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Zu jedem Ton erscheinen Griffbild und Note auf den Notenlinien, ein falsch gespielter Ton wird rot daneben gezeigt. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
+<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Dazu Echo-Spiel, Atem-Tier mit Ballon, Duett mit zweiter Stimme und das Takt-Tier als Metronom. Zu jedem Ton erscheinen Griffbild und Note auf den Notenlinien, ein falsch gespielter Ton wird rot daneben gezeigt. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
 <script src="config.js"></script>
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format('woff2')}
@@ -254,6 +254,31 @@ svg.ani.sad{animation:shake .35s ease}
 .msw:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 body{padding-bottom:96px}
 @media print{.mbtn,.met{display:none}}
+.center{justify-content:center;text-align:center}
+.echo,.atem,.duett{display:grid;gap:12px;align-content:start;justify-items:center;text-align:center}
+.echo .row,.atem .row,.duett .row{margin:0}
+.eseq{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:8px 0}
+.eslot{position:relative;width:clamp(70px,16vw,96px);aspect-ratio:1;border-radius:24px;background:var(--line);display:grid;place-items:center;transition:transform .12s,background .12s}
+.eslot svg.ani{width:82%}
+.eslot .q{font:800 40px 'Baloo 2',sans-serif;color:var(--soft)}
+.eslot.pl{transform:scale(1.12);background:var(--sun)}
+.eslot.cur{outline:4px solid var(--blue);outline-offset:2px}
+.eslot.ok{background:var(--kann)}
+.eslot .chk{position:absolute;right:-6px;top:-6px;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;font-weight:800;display:grid;place-items:center}
+.lbl{font-weight:700}
+.abal{width:min(240px,70vw);color:var(--ink)}.abal svg{width:100%;height:auto;display:block}
+.atime{font:800 64px/1 'Baloo 2',sans-serif}.atime small{font:700 18px Nunito,sans-serif;color:var(--soft)}
+.abar{position:relative;width:100%;height:18px;border-radius:9px;background:var(--line)}
+.abar i{display:block;height:100%;width:0;border-radius:9px;background:var(--ok);transition:width .1s}
+.abar b{position:absolute;top:-7px;width:5px;height:32px;margin-left:-2px;border-radius:3px;background:var(--ink)}
+.songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.song{display:grid;gap:8px;justify-items:start;text-align:left;border:0;color:inherit;cursor:pointer;font:inherit}
+.song b{font:800 26px/1.1 'Baloo 2',sans-serif}
+.sani{display:flex;flex-wrap:wrap;gap:4px}.sani svg{width:42px}.sani .new{opacity:.45}
+.tag{font-weight:700;font-size:15px;background:var(--kann);border-radius:999px;padding:2px 12px}.tag.new{background:var(--uebt)}
+.dprog{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:520px}
+.dprog i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:transform .1s}
+.dprog i.ok{background:var(--ok)}.dprog i.cur{background:var(--blue);transform:scale(1.35)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -377,7 +402,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.9 · 20.12.2026';
+const VERSION='2.0 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
@@ -484,6 +509,233 @@ async function micTest(){
         `App-Version: ${VERSION}`,`Gerät: ${navigator.userAgent}`].join('\n')}
     MT=requestAnimationFrame(loop)};
   MT=requestAnimationFrame(loop);
+}
+
+
+/* ====================== Echo-Spiel ====================== */
+let EC=null;
+const ETM=[];const eClear=()=>{ETM.splice(0).forEach(clearTimeout)};
+function vEcho(id){
+  const k=getKid(id);if(!k){vKid(id);return}
+  eClear();
+  EC={kid:id,r:0,rounds:5,len:2,seq:[],pos:0,got:0,msgs:[],show:(()=>{try{return localStorage.getItem('floete-zoo.echo.show')!=='0'}catch(e){return true}})(),phase:'ready',err:false};
+  app.innerHTML=`<div class="wrap"><div class="gbar"><a class="btn alt sm" href="#spiele-${esc(id)}">Zurück</a><span class="who">${ani(k.animal)}${esc(k.name)}</span><span class="pts" id="gpts">${STAR} +0</span><span class="dots" id="dots" aria-label="Runden">${'<i></i>'.repeat(EC.rounds)}</span></div>
+  <div id="stg"><div class="stage"><div class="card echo">
+    <h2>Echo-Spiel</h2><p class="bubble" id="ebub">Hör gut zu – dann spielst du es nach!</p>
+    <div class="eseq" id="eseq"></div>
+    <div class="row center"><button class="btn big" data-act="eGo" id="ego">Los geht's!</button><button class="btn alt" data-act="eRe" id="ere" disabled>Nochmal vorspielen</button></div>
+    <div class="row center"><button class="msw" role="switch" aria-checked="${EC.show}" aria-labelledby="eshl" data-act="eShow"><i></i></button><span id="eshl" class="lbl">Tiere zeigen</span><span class="muted" id="esht"></span></div>
+  </div>${panelHTML()}</div></div></div>`;
+  eSlots();eShowTxt();idle(k.animal,'Echo!','Bereit?','Das Tier spielt dir Töne vor. Spiel sie danach in derselben Reihenfolge.');micNote();
+}
+function eShowTxt(){const t=$('#esht');if(t)t.textContent=EC.show?'Hilfe für Anfänger':'Nur hören – für Profis'}
+function eSlots(){
+  const el=$('#eseq');if(!el||!EC)return;
+  const n=EC.seq.length||EC.len;
+  el.innerHTML=Array.from({length:n},(_,i)=>{
+    const x=EC.seq[i],done=EC.phase==='answer'&&i<EC.pos||EC.phase==='done',cur=EC.phase==='answer'&&i===EC.pos;
+    const vis=x&&(done||EC.show&&EC.phase!=='play');
+    return `<div class="eslot${done?' ok':''}${cur?' cur':''}" data-i="${i}">${vis?ani(x.a,done?'happy':'listen'):'<span class="q">?</span>'}${done?'<span class="chk">✓</span>':''}</div>`}).join('');
+}
+function eNewSeq(){
+  const k=getKid(EC.kid),p=[...new Set(pool(k))];let q=[];
+  for(let i=0;i<EC.len;i++){let n;for(let j=0;j<8;j++){n=p[Math.floor(Math.random()*p.length)];if(p.length<2||!q.length||n.id!==q[q.length-1].id)break}q.push(n)}
+  if(p.length>1&&q.every(n=>n.id===q[0].id))q[q.length-1]=p.find(n=>n.id!==q[0].id);
+  EC.seq=q;EC.pos=0;EC.err=false;
+}
+function ePlaySeq(){
+  if(!EC)return;eClear();stopListen();EC.phase='play';eSlots();
+  const k=getKid(EC.kid);idle(k.animal,'Hör zu!','Gut zuhören …',`${EC.seq.length} Töne – merk dir die Reihenfolge.`);
+  $('#ebub').textContent='Hör gut zu …';$('#ego').disabled=true;$('#ere').disabled=true;
+  const step=750;L.mute=performance.now()+EC.seq.length*step+700;
+  EC.seq.forEach((n,i)=>ETM.push(setTimeout(()=>{
+    tone(hz(snd(n)),.6);const sl=$(`.eslot[data-i="${i}"]`);
+    document.querySelectorAll('.eslot').forEach(x=>x.classList.remove('pl'));
+    if(sl){sl.classList.add('pl');if(EC.show)sl.innerHTML=ani(n.a,'yay')}
+  },300+i*step)));
+  ETM.push(setTimeout(()=>{document.querySelectorAll('.eslot').forEach(x=>x.classList.remove('pl'));EC.phase='answer';eAsk()},300+EC.seq.length*step+250));
+}
+function eAsk(){
+  if(!EC)return;eSlots();$('#ere').disabled=false;
+  const n=EC.seq[EC.pos],k=getKid(EC.kid);
+  $('#ebub').textContent=`Jetzt du! Ton ${EC.pos+1} von ${EC.seq.length}`;
+  if(EC.show)showTarget(n,`Ton ${EC.pos+1}: ${n.name}`);
+  else{const ta=$('#tani');ta.dataset.m='';$('#bub').textContent=`Ton ${EC.pos+1}`;$('#nname').innerHTML='?<small>Was hast du gehört?</small>';$('#grip').innerHTML=''}
+  listenAs(n,()=>eOk(false),380,!EC.show,EC.show?null:k.animal);
+}
+function eOk(skipped){
+  if(!EC||EC.phase!=='answer')return;
+  if(skipped)EC.err=true;
+  tone(hz(snd(EC.seq[EC.pos]))*2,.12,.12,'triangle');
+  EC.pos++;eSlots();
+  if(EC.pos<EC.seq.length){L.mute=performance.now()+350;ETM.push(setTimeout(eAsk,350));return}
+  stopListen();EC.phase='done';eSlots();
+  const pts=EC.seq.length*5+(EC.err?0:5);
+  EC.msgs.push(...credit(EC.kid,EC.seq.map(n=>n.id),pts));EC.got+=pts;EC.r++;
+  $('#gpts').innerHTML=`${STAR} +${EC.got}`;
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<EC.r));
+  L.mute=performance.now()+1500;jingle();L.note=EC.seq[EC.seq.length-1];fb('yay',pts);ring(1);
+  $('#ebub').textContent=EC.err?'Geschafft!':'Perfektes Echo!';
+  if(!EC.err)EC.len=Math.min(5,EC.len+1);
+  if(EC.r>=EC.rounds){ETM.push(setTimeout(eEnd,1600));return}
+  ETM.push(setTimeout(()=>{if(!EC)return;eNewSeq();ePlaySeq()},1900));
+}
+function eEnd(){
+  if(!EC)return;stopListen();const k=getKid(EC.kid);
+  $('#stg').innerHTML=`<div class="card done">${ani(k?k.animal:'baer','yay')}<h2>Super Echo${k?', '+esc(k.name):''}!</h2><p class="big">${STAR} +${EC.got} Punkte</p>${EC.msgs.map(m=>`<p class="msg">${esc(m)}</p>`).join('')}<div class="row"><button class="btn big" data-act="eAgain">Nochmal spielen</button><a class="btn alt" href="#spiele-${esc(EC.kid)}">Andere Spiele</a></div></div>`;
+  tone(1046,.5,.15,'triangle',.45);
+}
+
+/* ====================== Atem-Tier ====================== */
+let AT=null;const ATK='floete-zoo.atem';
+const atBest=(kid,nid)=>{try{return((JSON.parse(localStorage.getItem(ATK))||{})[kid]||{})[nid]||0}catch(e){return 0}};
+function atSetBest(kid,nid,v){try{const o=JSON.parse(localStorage.getItem(ATK))||{};(o[kid]=o[kid]||{})[nid]=v;localStorage.setItem(ATK,JSON.stringify(o))}catch(e){}}
+function vAtem(id){
+  const k=getKid(id);if(!k){vKid(id);return}
+  const ps=[...new Set(pool(k))];
+  AT={kid:id,note:ps[0],phase:'ready',t:0,lost:0,cs:[],got:0,msgs:[]};
+  app.innerHTML=`<div class="wrap"><div class="gbar"><a class="btn alt sm" href="#spiele-${esc(id)}">Zurück</a><span class="who">${ani(k.animal)}${esc(k.name)}</span><span class="pts" id="gpts">${STAR} +0</span></div>
+  <div class="chips" role="group" aria-label="Welcher Ton?">${ps.map((n,i)=>`<button data-act="aNote" data-n="${n.id}" class="${i?'':'on'}">${ani(n.a)}${esc(lbl(n))}</button>`).join('')}</div>
+  <div class="stage"><div class="card atem">
+    <h2>Atem-Tier</h2>
+    <div class="abal" id="abal"></div>
+    <div class="atime"><span id="asec">0,0</span><small> Sekunden</small></div>
+    <div class="abar" aria-hidden="true"><i id="abar"></i><b id="abest"></b></div>
+    <p class="muted center" id="arec"></p>
+    <p class="bubble" id="abub">Tief Luft holen – dann ganz ruhig blasen!</p>
+    <div class="row center"><button class="btn big" data-act="aGo" id="ago">Los!</button></div>
+  </div>${panelHTML()}</div></div>`;
+  atNote(AT.note);micNote();
+}
+function atBalloon(t,steady){
+  const r=26+Math.min(64,t*4.2),cy=110-r,col=steady==null?'var(--blue)':steady?'var(--ok)':'#f59f1b';
+  const a=AT?AT.note.a:'hase';
+  return `<svg viewBox="0 0 200 250" class="balloon" aria-hidden="true"><path d="M100 ${cy+r+8}C92 ${cy+r+40} 108 ${cy+r+60} 100 178" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="100" cy="${cy}" rx="${r*.92}" ry="${r}" fill="${col}"/><ellipse cx="${100-r*.35}" cy="${cy-r*.4}" rx="${r*.18}" ry="${r*.28}" fill="#fff" opacity=".45"/><path d="M94 ${cy+r}l6 9 6-9z" fill="${col}"/>${at(ani(a,steady===false?'listen':'happy'),62,170,76)}</svg>`;
+}
+function atNote(n){
+  stopListen();AT.note=n;AT.phase='ready';AT.t=0;AT.cs=[];
+  const b=atBest(AT.kid,n.id);
+  $('#abal').innerHTML=atBalloon(0,null);$('#asec').textContent='0,0';$('#abar').style.width='0';
+  $('#abest').style.display=b?'block':'none';$('#abest').style.left=Math.min(100,b/atScale(b)*100)+'%';
+  $('#arec').textContent=b?`Dein Rekord mit ${n.name}: ${b.toFixed(1).replace('.',',')} Sekunden`:'Noch kein Rekord – leg los!';
+  $('#ago').textContent='Los!';$('#ago').disabled=false;
+  showTarget(n,`Halte ${n.name} ganz lang!`);idle2();
+}
+function idle2(){fbMsg('wait','Bereit?','Tippe auf „Los!“, hol tief Luft und spiel den Ton so lange und ruhig du kannst.')}
+const atScale=b=>Math.max(10,Math.ceil((b||0)*1.25/5)*5);
+function atStart(){
+  if(!AT)return;const n=AT.note;
+  Object.assign(AT,{phase:'wait',t:0,lost:0,cs:[]});$('#ago').disabled=true;$('#abub').textContent='Jetzt spielen!';
+  listen(n,null);L.fn=atFrame;
+}
+function atFrame(f,dt){
+  if(!AT||AT.phase==='done')return;
+  let ok=false,ct=0;
+  if(f){const m=69+12*Math.log2(f/ST.a4);L.hist.push(m);if(L.hist.length>3)L.hist.shift();const mm=[...L.hist].sort((a,b)=>a-b)[L.hist.length>>1];const nn=Math.round(mm);ct=(mm-nn)*100;ok=nn===L.tgt&&Math.abs(ct)<=50}else L.hist=[];
+  if(ok){
+    if(AT.phase==='wait'){AT.phase='run';$('#abub').textContent='Halten, halten …'}
+    AT.lost=0;AT.t+=dt;AT.cs.push(ct);if(AT.cs.length>60)AT.cs.shift();
+  }else if(AT.phase==='run'){AT.lost+=dt;if(AT.lost>400){atDone();return}}
+  if(AT.phase!=='run')return;
+  const sec=AT.t/1000,sd=atSd(AT.cs.slice(-40)),steady=sd<12;
+  $('#asec').textContent=sec.toFixed(1).replace('.',',');
+  const b=atBest(AT.kid,AT.note.id);$('#abar').style.width=Math.min(100,sec/atScale(b)*100)+'%';
+  if(!AT.fr||performance.now()-AT.fr>120){AT.fr=performance.now();$('#abal').innerHTML=atBalloon(sec,steady);ring(Math.min(1,sec/Math.max(5,b||5)));
+    fbMsg(steady?'good':'wait',steady?'Ganz ruhig – toll!':'Etwas wackelig …',steady?'Der Ballon wird größer und größer.':'Gleichmäßig pusten, nicht stärker werden.')}
+  if(sec>=60)atDone();
+}
+function atSd(a){if(a.length<5)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}
+function atDone(){
+  if(!AT||AT.phase==='done')return;
+  stopListen();AT.phase='done';
+  const sec=Math.round(AT.t/100)/10,nid=AT.note.id,old=atBest(AT.kid,nid),rec=sec>old&&sec>=1;
+  if(rec)atSetBest(AT.kid,nid,sec);
+  let pts=0;if(sec>=2){pts=Math.min(30,Math.floor(sec))+(rec&&old?10:0);AT.msgs.push(...award(AT.kid,nid,pts));AT.got+=pts;$('#gpts').innerHTML=`${STAR} +${AT.got}`}
+  $('#asec').textContent=sec.toFixed(1).replace('.',',');
+  $('#ago').disabled=false;$('#ago').textContent='Nochmal!';
+  L.mute=performance.now()+1500;
+  if(sec<1){$('#abub').textContent='Ups – zu kurz!';fbMsg('bad','Nochmal versuchen','Der Ton war nur ganz kurz da. Tief einatmen und ruhig weiterblasen.');return}
+  jingle();$('#abub').textContent=rec?'Neuer Rekord!':'Geschafft!';
+  $('#arec').textContent=`Dein Rekord mit ${AT.note.name}: ${Math.max(sec,old).toFixed(1).replace('.',',')} Sekunden`;
+  const b=Math.max(sec,old);$('#abest').style.display='block';$('#abest').style.left=Math.min(100,b/atScale(b)*100)+'%';
+  $('#abal').innerHTML=atBalloon(sec,true);
+  fbMsg('yay',rec?`Rekord: ${sec.toFixed(1).replace('.',',')} Sekunden!`:`${sec.toFixed(1).replace('.',',')} Sekunden`,pts?`+${pts} Punkte`+(AT.msgs.length?' · '+AT.msgs[AT.msgs.length-1]:''):'Ab 2 Sekunden gibt es Punkte.');
+}
+
+/* ====================== Duett ====================== */
+/* gemeinfreie Volks- und Kinderlieder; Töne in notierter Tonhöhe, Dauer in Schlägen */
+const SONGS=[
+  {id:'broetchen',t:'Heiße Brötchen',o:'Volkslied aus England',key:'G',m:'h1:1 a1:1 g1:2 h1:1 a1:1 g1:2 g1:.5 g1:.5 g1:.5 g1:.5 a1:.5 a1:.5 a1:.5 a1:.5 h1:1 a1:1 g1:2'},
+  {id:'lamm',t:'Mary hat ein kleines Lamm',o:'Kinderlied aus Amerika, um 1830',key:'G',m:'h1:1 a1:1 g1:1 a1:1 h1:1 h1:1 h1:2 a1:1 a1:1 a1:2 h1:1 d2:1 d2:2 h1:1 a1:1 g1:1 a1:1 h1:1 h1:1 h1:1 h1:1 a1:1 a1:1 h1:1 a1:1 g1:4'},
+  {id:'haenschen',t:'Hänschen klein',o:'Volkslied',key:'C',m:'g1:1 e1:1 e1:2 f1:1 d1:1 d1:2 c1:1 d1:1 e1:1 f1:1 g1:1 g1:1 g1:2 g1:1 e1:1 e1:2 f1:1 d1:1 d1:2 c1:1 e1:1 g1:1 g1:1 c1:4'},
+  {id:'entchen',t:'Alle meine Entchen',o:'Volkslied',key:'C',m:'c1:1 d1:1 e1:1 f1:1 g1:2 g1:2 a1:1 a1:1 a1:1 a1:1 g1:4 a1:1 a1:1 a1:1 a1:1 g1:4 f1:1 f1:1 f1:1 f1:1 e1:2 e1:2 d1:1 d1:1 d1:1 d1:1 c1:4'}
+].map(x=>({...x,notes:x.m.split(' ').map(t=>{const [id,d]=t.split(':');return{n:NB[id],d:+d}})}));
+/* zweite Stimme: Grundton + Terz; beim Mitspielen eine Oktave tiefer (98–185 Hz), damit sie vor der Tonerkennung herausgefiltert wird */
+const CHORD={G:{g1:[55,59],a1:[62,66],h1:[55,59],c1:[60,64],c2:[60,64],d1:[62,66],d2:[62,66],e1:[60,64],e2:[60,64],fis1:[62,66]},
+             C:{c1:[60,64],c2:[60,64],d1:[55,59],d2:[55,59],e1:[60,64],e2:[60,64],f1:[65,57],g1:[60,64],a1:[65,57],h1:[55,59]}};
+const chordFor=(song,n)=>(CHORD[song.key][n.id]||[55,59]);
+const PAD={nodes:[]};
+function padOn(mids){
+  padOff(.08);const c=ac();if(!c||!DU||!DU.acc)return;const t=c.currentTime;
+  mids.forEach((m,i)=>[[1,i?.12:.17],[2,i?.04:.05]].forEach(([mul,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(m-12)*mul;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);o.connect(g).connect(c.destination);o.start(t);PAD.nodes.push({o,g})}));
+}
+function padOff(r=.15){const c=AC;if(!c){PAD.nodes=[];return}const t=c.currentTime;PAD.nodes.splice(0).forEach(({o,g})=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+r);o.stop(t+r+.02)}catch(e){}})}
+let DU=null;
+function vDuett(id){
+  const k=getKid(id);if(!k){vKid(id);return}
+  padOff();DU={kid:id,song:null,pos:0,got:0,msgs:[],acc:(()=>{try{return localStorage.getItem('floete-zoo.duett.acc')!=='0'}catch(e){return true}})()};
+  const known=new Set(N.filter(n=>nst(k,n.id).s!=='neu').map(n=>n.id));
+  app.innerHTML=`<div class="wrap"><div class="gbar"><a class="btn alt sm" href="#spiele-${esc(id)}">Zurück</a><span class="who">${ani(k.animal)}${esc(k.name)}</span><span class="pts" id="gpts">${STAR} +0</span></div>
+  <div id="stg"><h1>Duett: Welches Lied spielen wir?</h1>
+  <p class="rule">${IC.good}<span>Du spielst die Melodie Ton für Ton – die App spielt die zweite Stimme dazu. Am Ende hörst du euer Duett.</span></p>
+  <div class="songs">${SONGS.map(sg=>{const ids=[...new Set(sg.notes.map(x=>x.n.id))],miss=ids.filter(i=>!known.has(i));
+    return `<button class="card song" data-act="dSong" data-s="${sg.id}"><b>${esc(sg.t)}</b><span class="muted">${esc(sg.o)} · ${sg.notes.length} Töne</span><span class="sani">${ids.map(i=>`<span class="${known.has(i)?'':'new'}">${ani(NB[i].a)}</span>`).join('')}</span><span class="${miss.length?'tag new':'tag'}">${miss.length?'Neu dabei: '+miss.map(i=>lbl(NB[i])).join(', '):'Kennst du alle!'}</span></button>`}).join('')}</div></div></div>`;
+}
+function dStart(sid){
+  const sg=SONGS.find(x=>x.id===sid);if(!sg||!DU)return;
+  DU.song=sg;DU.pos=0;DU.done=false;
+  $('#stg').innerHTML=`<div class="stage"><div class="card duett">
+    <h2>${esc(sg.t)}</h2><p class="muted">${esc(sg.o)}</p>
+    <div class="dprog" id="dprog" aria-label="Fortschritt">${sg.notes.map(()=>'<i></i>').join('')}</div>
+    <p class="bubble" id="dbub">Spiel den ersten Ton!</p>
+    <div class="row center"><button class="msw" role="switch" aria-checked="${DU.acc}" aria-labelledby="dacl" data-act="dAcc"><i></i></button><span id="dacl" class="lbl">Zweite Stimme</span></div>
+    <div class="row center"><button class="btn alt" data-act="dListen">Ganzes Lied anhören</button><button class="btn alt" data-act="dRestart">Von vorn</button></div>
+  </div>${panelHTML()}</div>`;
+  dAsk();
+}
+function dProg(){document.querySelectorAll('#dprog i').forEach((d,i)=>{d.className=i<DU.pos?'ok':i===DU.pos&&!DU.done?'cur':''})}
+function dAsk(){
+  if(!DU||!DU.song)return;dProg();
+  const it=DU.song.notes[DU.pos],n=it.n;
+  $('#dbub').textContent=`Ton ${DU.pos+1} von ${DU.song.notes.length}`;
+  showTarget(n);padOn(chordFor(DU.song,n));
+  listen(n,dOk,Math.max(250,Math.min(450,it.d*260)));
+}
+function dOk(){
+  if(!DU||!DU.song)return;
+  DU.pos++;
+  if(DU.pos<DU.song.notes.length){dAsk();return}
+  DU.done=true;dProg();padOff();stopListen();
+  const ids=[...new Set(DU.song.notes.map(x=>x.n.id))],pts=10+ids.length*5;
+  DU.msgs.push(...credit(DU.kid,ids,pts));DU.got+=pts;$('#gpts').innerHTML=`${STAR} +${DU.got}`;
+  L.note=DU.song.notes[DU.song.notes.length-1].n;fb('yay',pts);ring(1);
+  $('#dbub').textContent='Geschafft! Hör mal, so klingt euer Duett:';
+  dPlayAll(700);
+}
+function dPlayAll(delay=0){
+  if(!DU||!DU.song)return;stopListen();padOff();
+  const c=ac();if(!c)return;const beat=60/96;let t=delay/1000;
+  for(const it of DU.song.notes){
+    const d=it.d*beat;tone(hz(snd(it.n)),d*.92,.2,'triangle',t);
+    if(DU.acc)chordFor(DU.song,it.n).forEach((m,i)=>tone(hz(m),d*.95,i?.07:.1,'sine',t));
+    t+=d;
+  }
+  L.mute=performance.now()+t*1000+300;
+  clearTimeout(DU.tm);DU.tm=setTimeout(()=>{if(!DU||!DU.song)return;
+    if(DU.done){$('#dbub').textContent='Toll gespielt!';const k=getKid(DU.kid);
+      $('#stg').insertAdjacentHTML('beforeend',`<div class="card done" style="margin-top:18px">${ani(k?k.animal:'baer','yay')}<h2>Super Duett${k?', '+esc(k.name):''}!</h2><p class="big">${STAR} +${DU.got} Punkte</p>${DU.msgs.map(m=>`<p class="msg">${esc(m)}</p>`).join('')}<div class="row"><button class="btn big" data-act="dRestart">Nochmal</button><button class="btn alt" data-act="dList">Anderes Lied</button><a class="btn alt" href="#spiele-${esc(DU.kid)}">Andere Spiele</a></div></div>`);DU.msgs=[]}
+    else dAsk()},t*1000+200);
 }
 
 /* ---------- Notenlinien (Violinschlüssel, notierte Tonhöhe) ---------- */
@@ -688,18 +940,22 @@ function pick(k,prev,focus){
   for(let i=0;i<6;i++){n=p[Math.floor(Math.random()*p.length)];if(!prev||n.id!==prev||p.length<2)break}
   return n;
 }
-function award(id,nid,pts){
+function award(id,nid,pts){return credit(id,[nid],pts)}
+/* Punkte gutschreiben und jeden gespielten Ton als Treffer zählen (ein Spiel = ein „plays“) */
+function credit(id,nids,pts){
   const k=clone(id);if(!k)return[];
   const msgs=[];
   k.points=(k.points||0)+pts;k.plays=(k.plays||0)+1;k.last=today();
   k.notes=k.notes||{};
-  const st=k.notes[nid]||(k.notes[nid]={s:'neu',h:0});
-  st.h=(st.h||0)+1;
-  if(st.s==='neu')st.s='uebt';
-  if(st.s==='uebt'&&st.h>=MASTER){
-    st.s='kann';msgs.push(`Neuer Ton gelernt: ${say(NB[nid])}!`);
-    const nx=N.find(n=>!k.notes[n.id]||k.notes[n.id].s==='neu');
-    if(nx){k.notes[nx.id]={s:'uebt',h:(k.notes[nx.id]||{}).h||0};msgs.push(`Neues Tier im Zoo: ${AN[nx.a].n} – ${say(nx)}`)}
+  for(const nid of nids){
+    const st=k.notes[nid]||(k.notes[nid]={s:'neu',h:0});
+    st.h=(st.h||0)+1;
+    if(st.s==='neu')st.s='uebt';
+    if(st.s==='uebt'&&st.h>=MASTER){
+      st.s='kann';msgs.push(`Neuer Ton gelernt: ${say(NB[nid])}!`);
+      const nx=N.find(n=>!k.notes[n.id]||k.notes[n.id].s==='neu');
+      if(nx){k.notes[nx.id]={s:'uebt',h:(k.notes[nx.id]||{}).h||0};msgs.push(`Neues Tier im Zoo: ${AN[nx.a].n} – ${say(nx)}`)}
+    }
   }
   save(k);return msgs;
 }
@@ -733,7 +989,9 @@ async function micOn(){
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     /* Safari (iPad/iPhone): nach der Mikrofon-Freigabe steht der Audio-Kontext oft wieder auf „suspended“/„interrupted“ */
     if(c.state!=='running')await c.resume().catch(()=>{});
-    M.stream=s;const src=c.createMediaStreamSource(s);M.an=c.createAnalyser();M.an.fftSize=2048;src.connect(M.an);
+    M.stream=s;const src=c.createMediaStreamSource(s);M.an=c.createAnalyser();M.an.fftSize=2048;
+    /* vier Hochpass-Stufen: tiefe Begleitung (Duett), Brummen und Atemgeräusche stören die Tonerkennung nicht */
+    let nd=src;for(let i=0;i<4;i++){const h=c.createBiquadFilter();h.type='highpass';h.frequency.value=420;h.Q.value=.707;nd.connect(h);nd=h}nd.connect(M.an);
     /* Safari rechnet Knoten nur, wenn sie am Ausgang hängen: stumm (Lautstärke 0) anschließen */
     M.sink=c.createGain();M.sink.gain.value=0;M.an.connect(M.sink).connect(c.destination);
     M.buf=new Float32Array(2048);M.on=true;M.ok=true;M.t0=performance.now();M.heard=0;M.nf=.001;
@@ -768,12 +1026,13 @@ function yin(b,sr){
 /* ---------- Zuhören & Urteil ---------- */
 const L={on:false,tgt:0,ok:null,hold:0,last:0,ws:0,sil:0,mute:0,raf:0,hist:[],note:null};
 let fbKey='';
-function listen(n,ok){Object.assign(L,{note:n,tgt:snd(n),ok,hold:0,ws:0,sil:0,hist:[],last:performance.now(),on:true});fbKey='';fb('wait');ring(0);if(!L.raf)L.raf=requestAnimationFrame(tick)}
+function listen(n,ok,need){Object.assign(L,{note:n,tgt:snd(n),ok,need:need||HOLD,fn:null,hold:0,ws:0,sil:0,hist:[],last:performance.now(),on:true});fbKey='';fb('wait');ring(0);if(!L.raf)L.raf=requestAnimationFrame(tick)}
+function listenAs(n,ok,need,hide,face){L.hide=hide;L.face=face;listen(n,ok,need)}
 function stopListen(){L.on=false;if(L.raf)cancelAnimationFrame(L.raf);L.raf=0}
 function tick(now){
   L.raf=0;if(!L.on)return;
   const dt=Math.min(100,now-L.last);L.last=now;
-  if(M.on&&M.an&&now>L.mute){try{readBuf();const f=yin(M.buf,AC.sampleRate);judge(f,dt);micWatch(now,f)}catch(e){M.err=e.message}}
+  if(M.on&&M.an&&now>L.mute){try{readBuf();const f=yin(M.buf,AC.sampleRate);L.fn?L.fn(f,dt,now):judge(f,dt);micWatch(now,f)}catch(e){M.err=e.message}}
   L.raf=requestAnimationFrame(tick);
 }
 function judge(f,dt){
@@ -783,8 +1042,8 @@ function judge(f,dt){
   const mm=[...L.hist].sort((a,b)=>a-b)[L.hist.length>>1];
   const n=Math.round(mm),ct=(mm-n)*100;
   if(n===L.tgt&&Math.abs(ct)<=45){
-    L.ws=0;L.hold+=dt;fb('good');ring(L.hold/HOLD);
-    if(L.hold>=HOLD){const cb=L.ok;L.on=false;L.hold=0;cb&&cb()}
+    L.ws=0;L.hold+=dt;fb('good');ring(L.hold/L.need);
+    if(L.hold>=L.need){const cb=L.ok;L.on=false;L.hold=0;cb&&cb()}
   }else{L.ws+=dt;if(L.ws>260&&L.hist.length>=3){L.hold=0;ring(0);fb('bad',n)}}
 }
 function ring(p){const r=$('#ringp');if(r)r.style.strokeDashoffset=String(578*(1-Math.max(0,Math.min(1,p))))}
@@ -792,7 +1051,8 @@ function fb(kind,x){
   const key=kind+':'+(x??'');if(key===fbKey)return;fbKey=key;
   const el=$('#fb');if(!el||!L.note)return;
   const n=L.note;let t='',s='';
-  if(kind==='wait'){t=M.on?'Ich höre zu …':'Spiel los!';s=M.on?`Spiel ${say(n)}.`:`Spiel ${say(n)} – die Lehrkraft hört zu.`}
+  if(kind==='wait'){t=M.on?'Ich höre zu …':'Spiel los!';s=L.hide?'Spiel den Ton, den du gehört hast.':M.on?`Spiel ${say(n)}.`:`Spiel ${say(n)} – die Lehrkraft hört zu.`}
+  if(kind==='bad'&&EC)EC.err=true;
   if(kind==='good'){t='Ja, das ist es!';s='Schön lang halten …'}
   if(kind==='bad'){
     t='Nein, noch nicht.';
@@ -809,8 +1069,9 @@ function fb(kind,x){
   el.className='fb '+kind;
   el.innerHTML=`${IC[kind]}<div><b>${esc(t)}</b><span>${esc(s)}</span></div>`;
   const mood=kind==='good'?'happy':kind==='bad'?'sad':kind==='yay'?'yay':'listen';
-  const ta=$('#tani');if(ta&&ta.dataset.m!==mood){ta.dataset.m=mood;ta.innerHTML=ani(n.a,mood)}
-  const sb=$('#staff');if(sb)sb.innerHTML=staffSVG(n,kind==='bad'&&x!=null&&x!==L.tgt?x:null,kind);
+  const fa=L.face||n.a;
+  const ta=$('#tani');if(ta&&ta.dataset.m!==fa+mood){ta.dataset.m=fa+mood;ta.innerHTML=ani(fa,mood)}
+  const sb=$('#staff');if(sb)sb.innerHTML=L.hide&&kind!=='yay'?staffSVG(null):staffSVG(n,kind==='bad'&&x!=null&&x!==L.tgt?x:null,kind);
 }
 function stageHTML(coverBtn,coverAct,coverSub){
   return `<div class="stage">
@@ -828,7 +1089,7 @@ function stageHTML(coverBtn,coverAct,coverSub){
     <div class="teach"><span>Lehrkraft:</span><button class="btn ok sm" data-act="tOk">Richtig</button><button class="btn bad sm" data-act="tBad">Daneben</button><button class="btn alt sm" data-act="skip">Überspringen</button></div>
   </div></div>`;
 }
-function showTarget(n,bub){
+function showTarget(n,bub){L.hide=false;L.face=null;
   const ta=$('#tani');ta.dataset.m='listen';ta.innerHTML=ani(n.a,'listen');
   $('#bub').textContent=bub||`Spiel mein ${n.name}${n.tag?' ('+n.tag+')':''}!`;
   $('#nname').innerHTML=`${esc(n.name)}<small>${esc(AN[n.a].n)}${n.tag?' · '+esc(n.tag):''}</small>`;
@@ -1027,6 +1288,9 @@ function idle(a,bub,t,s){
   fbMsg('wait',t,s);
 }
 function prevRuf(){return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true"><circle cx="110" cy="80" r="68" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M110 12A68 68 0 0 1 172 108" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="round"/>${at(ani('affe','yay'),62,32,96)}</svg>`}
+function prevEcho(){const w=(x,o)=>`<path d="M${x} 58q10 22 0 44M${x+12} 48q16 32 0 64" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" opacity="${o}"/>`;return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true">${at(ani('affe','yay'),4,34,92)}${w(100,1)}${w(122,.5)}${at(ani('hase','listen'),142,50,74)}</svg>`}
+function prevAtem(){return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true"><path d="M110 92C104 112 116 120 110 132" fill="none" stroke="${INK}" stroke-width="2.5"/><ellipse cx="110" cy="52" rx="42" ry="46" fill="#1f9d4c"/><ellipse cx="96" cy="34" rx="8" ry="13" fill="#fff" opacity=".45"/>${at(ani('elefant','happy'),84,112,52)}</svg>`}
+function prevDuett(){const nt=(x,y,c)=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" transform="rotate(-20 ${x} ${y})" fill="${c}"/><path d="M${x+10} ${y-2}V${y-46}" stroke="${c}" stroke-width="4"/>`;return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true">${[40,56,72,88,104].map(y=>`<path d="M20 ${y}H200" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/>`).join('')}${nt(70,64,INK)}${nt(130,88,'#1769c2')}${at(ani('baer','yay'),150,96,62)}${at(ani('frosch','yay'),10,96,62)}</svg>`}
 function prevMem(){
   const c=(x,y,inner,face)=>`<rect x="${x}" y="${y}" width="58" height="74" rx="10" fill="${face?'#fff':'var(--blue)'}" stroke="${INK}" stroke-opacity=".25" stroke-width="2"/>${inner}`;
   return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true">${c(8,4,at(PAW,17,20,40))}${c(80,4,at(ani('giraffe'),84,14,50),1)}${c(152,4,at(PAW,161,20,40))}${c(8,82,at(grip(NB.g1),18,85,38,68),1)}${c(80,82,at(PAW,89,98,40))}${c(152,82,at(PAW,161,98,40))}</svg>`;
@@ -1045,6 +1309,9 @@ function vHub(id){
    <a class="card gcard" href="#spiel-${esc(id)}">${prevRuf()}<b>Tier-Ruf</b><span class="muted">Ein Tier ruft, du spielst seinen Ton. Sechs Runden.</span></a>
    <a class="card gcard" href="#memory-${esc(id)}">${prevMem()}<b>Tier-Memory</b><span class="muted">Finde Tier und Griffbild. Eine Karte bleibt nur offen, wenn ihr Ton klingt.</span></a>
    <a class="card gcard" href="#ttt-${esc(id)}">${prevTtt(k)}<b>Tic-Tac-Toe</b><span class="muted">Drei in einer Reihe – gegen den Computer oder ein anderes Kind.</span></a>
+   <a class="card gcard" href="#echo-${esc(id)}">${prevEcho()}<b>Echo-Spiel</b><span class="muted">Das Tier spielt Töne vor – du spielst sie nach. Immer ein Ton mehr.</span></a>
+   <a class="card gcard" href="#atem-${esc(id)}">${prevAtem()}<b>Atem-Tier</b><span class="muted">Halte einen Ton ganz lang und ruhig. Der Ballon wächst mit.</span></a>
+   <a class="card gcard" href="#duett-${esc(id)}">${prevDuett()}<b>Duett</b><span class="muted">Spiel ein Lied, die App spielt die zweite Stimme dazu.</span></a>
   </div></div>`;
 }
 
@@ -1282,6 +1549,17 @@ document.addEventListener('click',e=>{
   else if(a==='focus'){if(!G)return;G.focus=t.dataset.n||null;document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b===t));if(G.started){stopListen();gameRound()}else{const k=getKid(G.kid);G.note=pick(k,null,G.focus);showTarget(G.note)}}
   else if(a==='hear'){if(L.note){ac();L.mute=performance.now()+1500;L.hold=0;tone(hz(snd(L.note)),1.2)}}
   else if(a==='micTest'){micTest()}
+  else if(a==='eGo'){if(!EC)return;ensureMic();eNewSeq();ePlaySeq()}
+  else if(a==='eRe'){if(EC&&EC.phase==='answer'){const p=EC.pos;eClear();stopListen();EC.phase='play';const k=getKid(EC.kid);const step=750;L.mute=performance.now()+EC.seq.length*step+700;EC.seq.forEach((n,i)=>ETM.push(setTimeout(()=>tone(hz(snd(n)),.6),200+i*step)));ETM.push(setTimeout(()=>{EC.phase='answer';EC.pos=p;eAsk()},200+EC.seq.length*step+250))}}
+  else if(a==='eShow'){if(!EC)return;EC.show=!EC.show;try{localStorage.setItem('floete-zoo.echo.show',EC.show?'1':'0')}catch(e){}t.setAttribute('aria-checked',String(EC.show));eShowTxt();eSlots();if(EC.phase==='answer'){stopListen();eAsk()}}
+  else if(a==='eAgain'){if(!EC)return;const id=EC.kid;vEcho(id);ensureMic();eNewSeq();ePlaySeq()}
+  else if(a==='aNote'){if(!AT)return;document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b===t));atNote(NB[t.dataset.n])}
+  else if(a==='aGo'){if(!AT)return;ensureMic();atStart()}
+  else if(a==='dSong'){if(!DU)return;ensureMic();dStart(t.dataset.s)}
+  else if(a==='dAcc'){if(!DU)return;DU.acc=!DU.acc;try{localStorage.setItem('floete-zoo.duett.acc',DU.acc?'1':'0')}catch(e){}t.setAttribute('aria-checked',String(DU.acc));if(DU.acc&&L.on&&L.note&&DU.song)padOn(chordFor(DU.song,L.note));else padOff()}
+  else if(a==='dListen'){if(DU&&DU.song)dPlayAll()}
+  else if(a==='dRestart'){if(DU&&DU.song){clearTimeout(DU.tm);dStart(DU.song.id)}}
+  else if(a==='dList'){if(DU){const id=DU.kid;vDuett(id)}}
   else if(a==='metOpen')metOpen();
   else if(a==='metClose')metOpen(false);
   else if(a==='metToggle'){MET.on?metStop():metStart()}
@@ -1290,9 +1568,9 @@ document.addEventListener('click',e=>{
   else if(a==='metBeats'){MET.beats=+t.dataset.v;MET.beat=0;metSave();metUI()}
   else if(a==='metTap')metTap();
   else if(a==='metSnd'){MET.snd=!MET.snd;metSave();metUI()}
-  else if(a==='tOk'){if(L.on&&L.ok){const cb=L.ok;L.on=false;cb()}}
+  else if(a==='tOk'){if(L.on&&L.ok){const cb=L.ok;L.on=false;cb()}else if(L.on&&L.fn&&AT&&V.h.startsWith('atem-'))atDone()}
   else if(a==='tBad'){if(L.on){fbKey='';fb('bad',null)}}
-  else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else gameSkip()}
+  else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else if(V.h.startsWith('echo-'))eOk(true);else if(V.h.startsWith('atem-'))atDone();else if(V.h.startsWith('duett-'))dOk();else gameSkip()}
   else if(a==='bSel'){const id=t.dataset.id;B.ids=B.ids.includes(id)?B.ids.filter(x=>x!==id):B.ids.length<4?[...B.ids,id]:B.ids;bSetup()}
   else if(a==='bRounds'){B.rounds=+t.dataset.v;bSetup()}
   else if(a==='bStart'||a==='bRe'){if(B.ids.length<2)return;Object.assign(B,{phase:'play',turn:0,r:0,scores:{},state:'ready',note:null});vBattle()}
@@ -1321,7 +1599,7 @@ function changed(){
   $('#store').textContent=S.note;
   $('#acct').innerHTML=S.sb&&SESS?'<button class="linkbtn" data-act="logout">Abmelden</button>':'';
   if(S.mode==='login'){if(!$('#login'))route();return}
-  if(isKid()&&S.kids.size&&!/^(kind|spiel|spiele|memory|ttt)-/.test(V.h)){route();return}
+  if(isKid()&&S.kids.size&&!/^(kind|spiel|spiele|memory|ttt|echo|atem|duett)-/.test(V.h)){route();return}
   const ae=document.activeElement;
   if(ae&&app.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
   if(!D.hidden)return;
@@ -1329,6 +1607,9 @@ function changed(){
   if(h.startsWith('spiel-')){if(!G&&getKid(h.slice(6)))route();return}
   if(h.startsWith('memory-')){if(!MM&&getKid(h.slice(7)))route();return}
   if(h.startsWith('ttt-')){if(!TT&&getKid(h.slice(4)))route();return}
+  if(h.startsWith('echo-')){if(!EC&&getKid(h.slice(5)))route();return}
+  if(h.startsWith('atem-')){if(!AT&&getKid(h.slice(5)))route();return}
+  if(h.startsWith('duett-')){if(!DU&&getKid(h.slice(6)))route();return}
   if(h.startsWith('spiele-')){vHub(h.slice(7));return}
   if(h==='battle'){if(B.phase==='setup')bSetup();else if(B.phase==='play'&&B.state==='ready'&&!$('#tani'))bPlay();return}
   if(h.startsWith('kind-'))vKid(h.slice(5));else if(h==='uebersicht')vOver();else vKids();
@@ -1341,19 +1622,26 @@ function route(){
   if(!h.startsWith('memory-'))MM=null;
   if(TT)clearTimeout(TT.tm);
   if(!h.startsWith('ttt-'))TT=null;
+  if(!h.startsWith('echo-')){eClear();EC=null}
+  if(!h.startsWith('atem-'))AT=null;
+  if(!h.startsWith('duett-')){if(DU)clearTimeout(DU.tm);padOff();DU=null}
+  L.hide=false;L.face=null;
   if(h==='battle'&&B.state==='go')B.state='ready';
   V.h=h;
-  document.body.classList.toggle('game',/^(spiel|memory|ttt)-/.test(h)||h==='battle');
-  const sec=/^(kind|spiel|spiele|memory|ttt)-/.test(h)||!h?'kinder':h;
+  document.body.classList.toggle('game',/^(spiel|memory|ttt|echo|atem|duett)-/.test(h)||h==='battle');
+  const sec=/^(kind|spiel|spiele|memory|ttt|echo|atem|duett)-/.test(h)||!h?'kinder':h;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===sec));
   document.body.classList.toggle('kidmode',isKid());
   if(S.mode==='login'){vLogin();window.scrollTo(0,0);return}
-  if(isKid()){const me=[...S.kids.values()][0];if(me&&!/^(kind|spiel|spiele|memory|ttt)-/.test(h)&&h!=='mikro'){location.replace('#kind-'+me.id);return}}
+  if(isKid()){const me=[...S.kids.values()][0];if(me&&!/^(kind|spiel|spiele|memory|ttt|echo|atem|duett)-/.test(h)&&h!=='mikro'){location.replace('#kind-'+me.id);return}}
   if(h.startsWith('kind-'))vKid(h.slice(5));
   else if(h.startsWith('spiel-'))vGame(h.slice(6));
   else if(h.startsWith('spiele-'))vHub(h.slice(7));
   else if(h.startsWith('memory-'))vMemory(h.slice(7));
   else if(h.startsWith('ttt-'))vTtt(h.slice(4));
+  else if(h.startsWith('echo-'))vEcho(h.slice(5));
+  else if(h.startsWith('atem-'))vAtem(h.slice(5));
+  else if(h.startsWith('duett-'))vDuett(h.slice(6));
   else if(h==='battle')vBattle();
   else if(h==='uebersicht')vOver();
   else if(h==='mikro')vMic();
