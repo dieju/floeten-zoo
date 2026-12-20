@@ -3,7 +3,7 @@
 Ein Lernspiel für Sopran-Blockflöte für Kinder ab etwa 5 Jahren. Jeder Ton ist ein Tier. Die App hört über das Mikrofon zu und zeigt sofort, ob der richtige Ton gespielt wurde.
 
 - **Spiele:** Tier-Ruf, Tier-Memory, Tic-Tac-Toe und Flöten-Battle. In jedem Spiel darf das Kind erst ziehen, wenn es den Ton richtig gespielt hat.
-- **Weitere Spiele:** Echo-Spiel (Töne nachspielen), Atem-Tier (Ton lang halten, Rekord je Ton) und Duett mit 4 Kinderliedern und 16 Weihnachtsliedern. Die Melodien sind gemeinfrei (18./19. Jahrhundert oder älter); die zweite Stimme klingt nur beim Anhören.
+- **Weitere Spiele:** Echo-Spiel (Töne nachspielen), Atem-Tier (Ton lang halten, Rekord je Ton) und Duett mit 4 Kinderliedern und 16 Weihnachtsliedern. Die Melodien sind gemeinfrei (18./19. Jahrhundert oder älter); beim Anhören spielen auf Wunsch zweite Stimme, Klavier (Akkorde) und Cajon mit – jeweils live zuschaltbar.
 - **Werkzeuge:** Takt-Tier (Metronom, mit oder ohne Ton) und Mikrofon-Test mit Stimmgerät.
 - **Für die Lehrkraft:** Kinderprofile, Punkte, ein Tierweg mit 13 Tönen pro Kind (bis F hoch), die nächsten Schritte, eine Übersicht und eine Hausaufgaben-Notiz.
 - **Für zu Hause (mit Online-Datenbank):** Jedes Kind meldet sich mit seinem 8-stelligen Zoo-Code an und sieht nur sein eigenes Profil.
@@ -12,7 +12,8 @@ Ein Lernspiel für Sopran-Blockflöte für Kinder ab etwa 5 Jahren. Jeder Ton is
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Die ganze App (Aufbau, Aussehen, Spiele, Tonerkennung) |
+| `index.html` | Die ganze App (Aufbau, Aussehen, Spiele, Tonerkennung) – ab Version 3.0 mit Startseite |
+| `klassisch/index.html` | Die alte Ansicht (Version 2.3) zum Vergleichen |
 | `config.js` | Zugangsdaten zur Online-Datenbank. Leer = Speichern nur im Browser |
 | `fonts/` | Die Schriften Baloo 2 und Nunito, lokal statt von Google (Datenschutz). Lizenz: SIL Open Font License |
 | `supabase/schema.sql` | Richtet die Datenbank ein (Tabelle, Zugriffsschutz, Zugang per Zoo-Code) |

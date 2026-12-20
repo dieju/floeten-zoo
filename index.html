@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flöten-Zoo</title>
-<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Dazu Echo-Spiel, Atem-Tier mit Ballon, Duett mit Kinder- und Weihnachtsliedern (Alle Jahre wieder, Stille Nacht, O Tannenbaum) und das Takt-Tier als Metronom. Zu jedem Ton erscheinen Griffbild und Note auf den Notenlinien, ein falsch gespielter Ton wird rot daneben gezeigt. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
+<meta name="claude:search" content="Blockflöten-Lernspiel für Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort, ob der Ton stimmt. Eine Startseite mit Tierwiese zum Kind-Wählen, Spiele-Kacheln (Tier-Ruf, Memory, Tic-Tac-Toe, Echo, Atem-Tier, Duett, Weihnachtslieder mit Klavier- und Cajon-Begleitung) und Werkzeuge wie Stimmgerät, Metronom, Battle und Lehrkraft-Übersicht. Sonnengelbe, aufgeräumte Gestaltung mit gezeichneten Tierköpfen.">
 <script src="config.js"></script>
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format('woff2')}
 @font-face{font-family:'Nunito';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/nunito-latin.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#ffd447,#0f3540);--card:light-dark(#fff,#174a57);--ink:light-dark(#2b1d0e,#fff4d6);--soft:light-dark(#6b5a3c,#bcd5d3);--blue:light-dark(#1769c2,#2f8be0);--ok:#1f9d4c;--bad:#e03b3b;--line:light-dark(#f2e6c6,#29606e);--kann:light-dark(#d9f4e0,#1f5a3b);--uebt:light-dark(#fff0b8,#5b4a14);--sun:#ffd447;--cover:light-dark(rgba(255,255,255,.86),rgba(15,53,64,.9))}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#0b2a33);--band:light-dark(#ffd447,#0f3540);--hill1:light-dark(#9ad46b,#1f6b4f);--hill2:light-dark(#c8e98f,#2a5f5a);--edge:light-dark(#f0e4c4,#21596a);--card:light-dark(#fff,#174a57);--ink:light-dark(#2b1d0e,#fff4d6);--soft:light-dark(#6b5a3c,#bcd5d3);--blue:light-dark(#1769c2,#2f8be0);--ok:#1f9d4c;--bad:#e03b3b;--line:light-dark(#f2e6c6,#29606e);--kann:light-dark(#d9f4e0,#1f5a3b);--uebt:light-dark(#fff0b8,#5b4a14);--sun:#ffd447;--cover:light-dark(rgba(255,255,255,.86),rgba(15,53,64,.9))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -21,20 +21,53 @@ h3{font-size:22px;line-height:1.15;margin:0 0 6px}
 p{margin:0 0 12px}
 .band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-.top{padding-bottom:0}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.brand b{font-size:clamp(32px,5vw,46px);line-height:1;font-weight:800}
-.brand span{display:block;color:var(--soft);font-weight:700}
-.brand svg{width:64px;flex:none}
-.nav{display:flex;flex-wrap:wrap;gap:8px}
-.nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;font-size:19px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card)}
-.nav a.on{background:var(--ink);color:var(--bg)}
-.parade{display:flex;gap:4px;overflow:hidden;margin-top:14px;height:62px}
-.parade svg{width:60px;flex:none}
-.card{background:var(--card);border-radius:28px;padding:clamp(16px,2.4vw,28px);box-shadow:0 6px 0 rgba(43,29,14,.16)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22);text-decoration:none}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.top{position:sticky;top:0;z-index:15;background:var(--band);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) 10px max(4vw,16px,env(safe-area-inset-left,0px));box-shadow:0 1px 0 rgba(43,29,14,.08)}
+.head{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-right:auto}
+.brand b{font-size:28px;line-height:1;font-weight:800}
+.brand svg{width:46px;flex:none;display:block}
+.nav{display:flex;gap:4px;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.2));border-radius:999px;padding:4px}
+.nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;font-size:18px;font-weight:700;text-decoration:none;color:var(--ink)}
+.nav a.on{background:var(--ink);color:var(--band)}
+.gear{width:48px;height:48px;flex:none;border:0;border-radius:50%;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.2));color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.gear svg{width:26px}
+@media(max-width:700px){.head{flex-wrap:wrap}.nav{order:3;flex-basis:100%}.nav a{flex:1;padding:0 6px;font-size:16px}.brand b{font-size:24px}.brand svg{width:40px}}
+.hero{background:var(--band);width:100vw;margin-left:calc(50% - 50vw);margin-top:calc(-1*clamp(18px,3vw,36px));padding:clamp(8px,2vw,24px) max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px));margin-bottom:clamp(20px,3vw,36px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(12px,3vw,40px);align-items:center}
+.htext{padding-bottom:clamp(16px,3vw,36px)}
+.hero h1{font-size:clamp(36px,5.4vw,56px)}
+.lead{font-size:20px;font-weight:700;color:var(--soft)}
+.hpic{align-self:end}.scene{display:block;width:100%;height:auto}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}.hpic{order:-1;max-width:440px;margin:0 auto;width:100%}.htext{padding-bottom:24px}}
+.kpick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.kp{display:grid;justify-items:center;gap:0;width:86px;padding:6px 4px 8px;border:3px solid transparent;border-radius:22px;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.2));cursor:pointer;color:var(--ink)}
+.kp svg.ani{width:56px}
+.kp b{font:700 16px/1.2 'Baloo 2',sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kp.on{background:var(--card);border-color:var(--ink)}
+@media(max-width:420px){.kp{width:72px}.kp svg.ani{width:48px}.kp.add span{width:48px;height:48px}.tool{padding:12px 14px}}
+.kp.add span{display:grid;place-items:center;width:56px;height:56px;font:800 34px/1 'Baloo 2',sans-serif;color:var(--soft)}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 12px}
+.shead h2{margin:0}
+.more{font-weight:700;color:var(--blue)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:clamp(24px,4vw,44px)}
+.tile{display:grid;gap:4px;align-content:start;color:inherit;text-decoration:none;padding:14px 16px 16px;transition:transform .12s}
+.tile svg.prev{width:100%;height:auto;max-height:120px;margin-bottom:4px}
+.tile b{font:800 22px/1.1 'Baloo 2',sans-serif}
+.tile.xmas{grid-column:span 2;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;column-gap:16px}
+.tile.xmas svg.prev{max-height:150px}
+.tt{display:grid;gap:4px}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile .muted{font-size:15px;line-height:1.35}
+.tile:hover,.tool:hover{transform:translateY(-2px)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.tool{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;text-align:left;font:inherit;cursor:pointer;padding:16px 18px;transition:transform .12s}
+.tool .ti{width:46px;height:46px;flex:none;padding:10px;border-radius:14px;background:var(--band);color:var(--ink)}
+.tool b{display:block;font:800 21px/1.1 'Baloo 2',sans-serif}
+.tool .muted{font-size:15px}
+.fline .note{margin:0}
+.card{background:var(--card);border-radius:26px;padding:clamp(16px,2.4vw,28px);border:1px solid var(--edge);box-shadow:0 1px 0 rgba(43,29,14,.04),0 14px 30px -18px rgba(43,29,14,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);text-decoration:none;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .btn.alt{background:var(--line);color:var(--ink)}
 .btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
 .btn.sm{min-height:44px;font-size:17px;padding:0 16px}
@@ -141,9 +174,9 @@ th{font-size:15px;color:var(--soft)}
 .sd{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .sd i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .sd i.uebt{background:var(--sun)}.sd i.kann{background:var(--ok)}
-.foot{background:light-dark(#2b1d0e,#0a252d);color:#fff4d6}
-.foot .muted{color:#d8c9a6}
-.foot select{background:#3d2c19;border-color:#5b4730;color:#fff4d6}
+.foot{background:transparent;color:var(--soft);padding-block:20px}
+
+
 .sets{display:flex;flex-wrap:wrap;gap:16px}
 .sets>div{flex:1 1 220px}
 .dlg{position:fixed;inset:0;background:rgba(20,12,4,.55);display:grid;place-items:center;z-index:20;padding:16px}
@@ -200,7 +233,6 @@ svg.ani.sad{animation:shake .35s ease}
 .opt{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:4px 18px 4px 6px;border-radius:999px;border:4px solid transparent;background:var(--line);font-weight:700;cursor:pointer}
 .opt svg{width:44px}
 .opt.on{border-color:var(--blue);background:var(--card)}
-.game .parade{display:none}
 @media(max-width:780px){.ppanel{padding:14px;gap:10px}.ppanel .ringwrap{width:96px}.ppanel .bubble{font-size:19px;padding:4px 14px}.ppanel .nname{font-size:36px}.ppanel .grip{width:64px}.ppanel .micnote{display:none}.ppanel .fb{min-height:64px;padding:10px 14px}.ppanel .fb svg{width:40px}.ppanel .fb b{font-size:21px}.pl{font-size:17px}.pl svg{width:34px}}
 .linkbtn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-weight:700;padding:0 6px;min-height:44px}
 .kidmode .nav a[data-r=battle],.kidmode .nav a[data-r=uebersicht]{display:none}
@@ -294,31 +326,30 @@ svg.tree{width:22px;height:22px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band top">
-  <div class="wrap">
-    <div class="head">
-      <a class="brand" href="#kinder" id="brand"><span id="logo"></span><span><b>Flöten-Zoo</b><span>Blockflöte lernen mit Tieren</span></span></a>
-      <nav class="nav" aria-label="Bereiche">
-        <a href="#kinder" data-r="kinder">Kinder</a>
-        <a href="#battle" data-r="battle">Battle</a>
-        <a href="#uebersicht" data-r="uebersicht">Übersicht</a>
-      </nav>
-    </div>
-    <div class="parade" id="parade" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap head">
+    <a class="brand" href="#start" id="brand"><span id="logo"></span><b>Flöten-Zoo</b></a>
+    <nav class="nav" aria-label="Bereiche">
+      <a href="#start" data-r="start">Start</a>
+      <a href="#kinder" data-r="kinder">Kinder</a>
+      <a href="#battle" data-r="battle">Battle</a>
+      <a href="#uebersicht" data-r="uebersicht">Übersicht</a>
+    </nav>
+    <button class="gear" data-act="setOpen" aria-label="Einstellungen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.6-.1-2.4 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.3 3h-4l-.4 2.5a8 8 0 0 0-2.1 1.2l-2.4-.9-2 3.4 2 1.6a8 8 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2.1 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
   </div>
 </header>
 <main id="app" class="band"><div class="wrap"><p>Der Zoo öffnet gleich …</p></div></main>
 <footer class="band foot">
-  <div class="wrap">
-    <h3>Einstellungen</h3>
-    <div class="sets">
-      <div><label for="sa4">Kammerton der Flöten</label><select id="sa4"><option value="440">a' = 440 Hz</option><option value="442">a' = 442 Hz (die meisten Schulflöten)</option><option value="443">a' = 443 Hz</option></select></div>
-      <div><label for="sgr">Griffweise</label><select id="sgr"><option value="barock">Barock (meistens)</option><option value="deutsch">Deutsch</option></select></div>
-    </div>
-    <p class="row"><a class="btn alt sm" href="#mikro">Mikrofon testen · Stimmgerät</a></p>
-    <p class="note muted"><span class="ver" id="ver"></span><span id="store">Speicher wird verbunden …</span> <span id="acct"></span></p>
-  </div>
+  <div class="wrap fline"><p class="note"><span class="ver" id="ver"></span><span id="store">Speicher wird verbunden …</span> <span id="acct"></span></p></div>
 </footer>
+<div class="dlg" id="sdlg" hidden role="dialog" aria-modal="true" aria-labelledby="sdh">
+  <div class="card">
+    <div class="mhead"><h2 id="sdh" style="margin:0">Einstellungen</h2><button class="mx" data-act="setClose" aria-label="Schließen">×</button></div>
+    <label for="sa4">Kammerton der Flöten</label><select id="sa4"><option value="440">a' = 440 Hz</option><option value="442">a' = 442 Hz (die meisten Schulflöten)</option><option value="443">a' = 443 Hz</option></select>
+    <label for="sgr">Griffweise</label><select id="sgr"><option value="barock">Barock (meistens)</option><option value="deutsch">Deutsch</option></select>
+    <div class="row"><a class="btn alt" href="#mikro">Mikrofon testen · Stimmgerät</a><a class="btn alt" href="klassisch/">Alte Ansicht</a></div>
+  </div>
+</div>
 <div class="met" id="met" hidden role="dialog" aria-label="Takt-Tier – Metronom">
   <div class="mhead"><b>Takt-Tier</b><button class="mx" data-act="metClose" aria-label="Schließen">×</button></div>
   <div class="mstage"><div class="mani" id="mani"></div><div><div class="mbpm"><span id="mbpm">80</span><small>Schläge pro Minute</small></div><div class="mname" id="mname"></div></div></div>
@@ -413,7 +444,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='2.3 · 20.12.2026';
+const VERSION='3.0 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
@@ -832,10 +863,10 @@ function dPlayAll(delay=0){
     }
   }
   /* Cajon: Grundmuster je Taktart, ab dem ersten vollen Takt; auf dem Schlusston nur noch ein Schlag */
-  const V={B:.36,S:.26,s:.16,g:.07};
+  const CV={B:.36,S:.26,s:.16,g:.07};
   for(let b=h.pk;b<h.tot-1e-6;b+=h.T.bar)for(const [o,k] of h.T.caj){const x=b+o;if(x>=h.tot-1e-6||x>h.lastS+1e-6)continue;
-    os.push(hit(c,cajBuf(c,k==='B'?'B':'S'),at(x),V[k],bus.caj))}
-  if(!h.T.caj.some(([o])=>Math.abs(((h.lastS-h.pk)%h.T.bar+h.T.bar)%h.T.bar-o)<1e-6))os.push(hit(c,cajBuf(c,'B'),at(h.lastS),V.B,bus.caj));
+    os.push(hit(c,cajBuf(c,k==='B'?'B':'S'),at(x),CV[k],bus.caj))}
+  if(!h.T.caj.some(([o])=>Math.abs(((h.lastS-h.pk)%h.T.bar+h.T.bar)%h.T.bar-o)<1e-6))os.push(hit(c,cajBuf(c,'B'),at(h.lastS),CV.B,bus.caj));
   const len=delay/1000+.05+h.tot*beat;
   L.mute=performance.now()+len*1000+300;dPlayUI(true);
   clearTimeout(DU.tm);DU.tm=setTimeout(()=>{if(DU)DU.pb=null;dAfterPlay()},len*1000+200);
@@ -1246,8 +1277,56 @@ function vKids(){
     app.innerHTML=`<div class="wrap"><div class="card empty"><div class="ps">${['hase','affe','giraffe','delfin','frosch','baer'].map(a=>ani(a)).join('')}</div><div><h1>Wer übt heute?</h1><p>Lege für jedes Kind ein Profil mit Lieblingstier an. Danach lernt es Ton für Ton die Tiere kennen – jeder Ton ist ein Tier, und die App hört zu, ob er stimmt.</p><div class="row"><button class="btn big" data-act="add">Kind anlegen</button></div>${S.sb&&localKids().length?`<div class="row"><button class="btn alt" data-act="import">${localKids().length} Kinder von diesem Gerät übernehmen</button></div>`:''}${S.sb?'':'<div class="row"><button class="btn alt sm" data-act="sample">Mit drei Beispielkindern ausprobieren</button></div>'}</div></div></div>`;
     return;
   }
-  app.innerHTML=`<div class="wrap"><div class="listhead"><div><h1>Wer übt heute?</h1><p class="muted" style="margin:0">Tippe auf ein Kind, um zu spielen oder den Tierweg zu sehen.</p></div><div class="seg" role="group" aria-label="Sortieren"><button data-act="sort" data-v="punkte" class="${V.sort==='punkte'?'on':''}">Rangliste</button><button data-act="sort" data-v="name" class="${V.sort==='name'?'on':''}">A bis Z</button></div></div>
+  app.innerHTML=`<div class="wrap"><div class="listhead"><div><h1>Kinder</h1><p class="muted" style="margin:0">Tippe auf ein Kind, um zu spielen oder den Tierweg zu sehen.</p></div><div class="seg" role="group" aria-label="Sortieren"><button data-act="sort" data-v="punkte" class="${V.sort==='punkte'?'on':''}">Rangliste</button><button data-act="sort" data-v="name" class="${V.sort==='name'?'on':''}">A bis Z</button></div></div>
   <div class="kgrid">${ks.map((k,i)=>{const c=known(k);return `<button class="card kid" data-go="kind-${esc(k.id)}">${V.sort==='punkte'?`<span class="rank">${i+1}. Platz</span>`:''}${ani(k.animal)}<b>${esc(k.name)}</b><span class="pts">${STAR} ${k.points||0}</span><span class="bar"><i style="width:${Math.round(c/N.length*100)}%"></i></span><small>${c} von ${N.length} Tönen</small></button>`}).join('')}<button class="kid add" data-act="add">+ Kind anlegen</button></div></div>`;
+}
+/* ---------- Startseite ---------- */
+function setCur(id){try{localStorage.setItem('floete-zoo.cur',id)}catch(e){}}
+function curKid(){let id=null;try{id=localStorage.getItem('floete-zoo.cur')}catch(e){}
+  const k=id&&getKid(id);if(k)return k;
+  return [...S.kids.values()].sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))||(b.points||0)-(a.points||0))[0]||null}
+function scene(){
+  const nt=(x,y,c,r)=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="${c}" transform="rotate(-20 ${x} ${y})"/><path d="M${x+10} ${y-2}V${y-40}q10 6 14 18" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></g>`;
+    return `<svg class="scene" viewBox="0 0 560 360" aria-hidden="true"><defs>
+   <linearGradient id="gh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hill2)"/><stop offset="1" stop-color="var(--hill1)"/></linearGradient>
+   <linearGradient id="gh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hill1)"/><stop offset="1" stop-color="#4e9e3c"/></linearGradient>
+   <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1cf98"/><stop offset="1" stop-color="#c58f53"/></linearGradient></defs>
+   <circle cx="452" cy="86" r="62" fill="#fff4b8" opacity=".75"/><circle cx="452" cy="86" r="40" fill="#fffbe0"/>
+   <path d="M40 360C70 250 190 196 320 200C430 204 520 236 552 360Z" fill="url(#gh1)"/>
+   <path d="M0 360C40 300 170 262 300 266C420 270 520 300 560 360Z" fill="url(#gh2)"/>
+   ${nt(300,92,'var(--ink)',-8)}${nt(358,58,'#1769c2',6)}${nt(250,40,'#e0457b',-4)}
+   <g transform="rotate(-10 280 300) translate(0 22)"><rect x="96" y="292" width="370" height="24" rx="12" fill="url(#gw)"/><path d="M96 292h40v24H96a12 12 0 0 1 0-24Z" fill="#a8743f"/><rect x="452" y="290" width="22" height="28" rx="8" fill="#a8743f"/>${[200,236,266,296,326,356,392].map(x=>`<circle cx="${x}" cy="304" r="5" fill="#5b3a1a"/>`).join('')}<path d="M110 296h340" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></g>
+   ${at(ani('giraffe','happy'),118,108,112)}
+   ${at(ani('elefant','happy'),400,142,96)}
+   ${at(ani('affe','yay'),56,216,96)}
+   ${at(ani('frosch','happy'),438,240,80)}
+   ${at(ani('hase','yay'),232,206,96)}
+  </svg>`;
+}
+const TOOLI={
+ mic:`<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/>`,
+ met:`<path d="M9 3h6l4 18H5L9 3Z M7.5 15h9M12 15l5-9"/>`,
+ cup:`<path d="M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8l-1-3H9l-1 3Z"/>`,
+ kids:`<path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3 20c.5-4 3-6 5.5-6s5 2 5.5 6M14 14.5c.8-.4 1.6-.6 2.5-.6 2.2 0 4 1.7 4.5 5.1"/>`,
+ tab:`<path d="M4 5h16v14H4Z M4 10h16M10 10v9"/>`};
+const ti=k=>`<svg viewBox="0 0 24 24" class="ti" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TOOLI[k]}</g></svg>`;
+function vStart(){
+  if(loading()&&!S.kids.size){app.innerHTML=`<div class="wrap"><div class="card"><h2>Der Zoo öffnet gleich …</h2><p class="muted">${esc(S.note)}</p></div></div>`;return}
+  const ks=sorted(),k=curKid(),teach=!isKid();
+  const pick=ks.length?`<div class="kpick" role="group" aria-label="Kind wählen">${ks.map(x=>`<button class="kp${k&&x.id===k.id?' on':''}" data-act="pickKid" data-id="${esc(x.id)}" aria-pressed="${!!(k&&x.id===k.id)}">${ani(x.animal,k&&x.id===k.id?'yay':'happy')}<b>${esc(x.name)}</b></button>`).join('')}${teach?'<button class="kp add" data-act="add" aria-label="Kind anlegen"><span>+</span><b>Neu</b></button>':''}</div>`:'';
+  const hero=k?`<h1>Hallo ${esc(k.name)}!</h1><p class="lead">${STAR} ${k.points||0} Punkte · ${known(k)} von ${N.length} Tönen</p>${pick}
+     <div class="row"><a class="btn big" href="#spiele-${esc(k.id)}">Los geht’s</a><a class="btn alt" href="#kind-${esc(k.id)}">Tierweg</a></div>`
+   :`<h1>Willkommen im Flöten-Zoo!</h1><p class="lead">Jeder Ton ist ein Tier. Die App hört zu und zeigt sofort, ob der Ton stimmt.</p>
+     <div class="row"><button class="btn big" data-act="add">Kind anlegen</button></div>${S.sb&&localKids().length?`<div class="row"><button class="btn alt" data-act="import">${localKids().length} Kinder von diesem Gerät übernehmen</button></div>`:''}${S.sb?'':'<div class="row"><button class="btn alt sm" data-act="sample">Mit drei Beispielkindern ausprobieren</button></div>'}`;
+  const G7=k?[['spiel',prevRuf(),'Tier-Ruf','Ein Tier ruft, du spielst seinen Ton.'],['memory',prevMem(),'Tier-Memory','Tier und Griffbild finden.'],['ttt',prevTtt(k),'Tic-Tac-Toe','Drei in einer Reihe.'],['echo',prevEcho(),'Echo-Spiel','Hören und nachspielen.'],['atem',prevAtem(),'Atem-Tier','Einen Ton lang halten.'],['duett',prevDuett(),'Duett','Kinderlieder mit Begleitung.'],['weihnacht',prevXmas(),'Weihnachtslieder',SONGS.filter(x=>x.cat==='weihnacht').length+' bekannte Lieder.']]:[];
+  const tools=[['mic','#mikro','Stimmgerät','Mikrofon testen, Ton prüfen'],['met','','Takt-Tier','Metronom mit Tieren'],...(teach?[['cup','#battle','Battle','Kinder spielen gegeneinander'],['tab','#uebersicht','Übersicht','Wer kann welche Töne?']]:[]),['kids','#kinder','Kinder','Rangliste und Tierwege']];
+  app.innerHTML=`<section class="hero"><div class="wrap hgrid"><div class="htext">${hero}</div><div class="hpic">${scene()}</div></div></section>
+  <div class="wrap">
+   ${k?`<div class="shead"><h2>Spiele für ${esc(k.name)}</h2><a class="more" href="#spiele-${esc(k.id)}">Alle Spiele</a></div>
+   <div class="tiles">${G7.map(([r,pv,t,d])=>`<a class="card tile${r==='weihnacht'?' xmas':''}" href="#${r}-${esc(k.id)}">${pv}<span class="tt"><b>${t}</b><span class="muted">${esc(d)}</span></span></a>`).join('')}</div>`:''}
+   <div class="shead"><h2>Werkzeuge</h2></div>
+   <div class="tools">${tools.map(([ic,h,t,d])=>`${h?`<a class="card tool" href="${h}">`:'<button class="card tool" data-act="metOpen">'}${ti(ic)}<span><b>${t}</b><span class="muted">${d}</span></span>${h?'</a>':'</button>'}`).join('')}</div>
+  </div>`;
 }
 function vKid(id){
   const k=getKid(id);
@@ -1649,6 +1728,9 @@ document.addEventListener('click',e=>{
   else if(a==='newCode'){const k=clone(t.dataset.id);if(!k)return;k.code=genCode();save(k);vKid(k.id);toast('Neuer Code erstellt. Der alte gilt nicht mehr.')}
   else if(a==='import'){const loc=localKids().filter(k=>!S.kids.has(k.id));loc.forEach(k=>save({...k,code:k.code||genCode()}));toast(loc.length+' Kinder übernommen.');changed()}
   else if(a==='add')dlgKid(null);
+  else if(a==='setOpen')setDlg(true);
+  else if(a==='setClose')setDlg(false);
+  else if(a==='pickKid'){setCur(t.dataset.id);vStart()}
   else if(a==='edit')dlgKid(t.dataset.id);
   else if(a==='close')closeDlg();
   else if(a==='pickA'){D.querySelectorAll('.ap').forEach(b=>{const on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#ka').value=t.dataset.a}
@@ -1712,7 +1794,8 @@ document.addEventListener('change',e=>{
   if(t.id==='sa4'){ST.a4=+t.value;saveST();toast('Kammerton gespeichert.')}
   if(t.id==='sgr'){ST.grip=t.value;saveST();toast('Griffweise gespeichert.');if(V.h.startsWith('kind-'))vKid(V.h.slice(5))}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!D.hidden)closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!D.hidden)closeDlg();else if(e.key==='Escape'&&!$('#sdlg').hidden)setDlg(false)});
+function setDlg(on){const d=$('#sdlg');d.hidden=!on;if(on)$('#sa4').focus();else $('.gear').focus({preventScroll:true})}
 D.addEventListener('click',e=>{if(e.target===D)closeDlg()});
 
 function changed(){
@@ -1733,7 +1816,7 @@ function changed(){
   if(h.startsWith('weihnacht-')){if(!DU&&getKid(h.slice(10)))route();return}
   if(h.startsWith('spiele-')){vHub(h.slice(7));return}
   if(h==='battle'){if(B.phase==='setup')bSetup();else if(B.phase==='play'&&B.state==='ready'&&!$('#tani'))bPlay();return}
-  if(h.startsWith('kind-'))vKid(h.slice(5));else if(h==='uebersicht')vOver();else vKids();
+  if(h.startsWith('kind-'))vKid(h.slice(5));else if(h==='uebersicht')vOver();else if(h==='kinder')vKids();else vStart();
 }
 function route(){
   stopListen();clearInterval(BT.iv);clearTimeout(BT.to);
@@ -1750,7 +1833,9 @@ function route(){
   if(h==='battle'&&B.state==='go')B.state='ready';
   V.h=h;
   document.body.classList.toggle('game',/^(spiel|memory|ttt|echo|atem|duett|weihnacht)-/.test(h)||h==='battle');
-  const sec=/^(kind|spiel|spiele|memory|ttt|echo|atem|duett|weihnacht)-/.test(h)||!h?'kinder':h;
+  const km=h.match(/^(kind|spiel|spiele|memory|ttt|echo|atem|duett|weihnacht)-(.+)$/);if(km&&getKid(km[2]))setCur(km[2]);
+  const sec=km?'kinder':!h?'start':h;$('#sdlg').hidden=true;
+  document.body.classList.toggle('home',sec==='start');
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===sec));
   document.body.classList.toggle('kidmode',isKid());
   if(S.mode==='login'){vLogin();window.scrollTo(0,0);return}
@@ -1767,13 +1852,14 @@ function route(){
   else if(h==='battle')vBattle();
   else if(h==='uebersicht')vOver();
   else if(h==='mikro')vMic();
-  else vKids();
+  else if(h==='kinder')vKids();
+  else vStart();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 
 $('#logo').innerHTML=ani('hase','yay');
-$('#parade').innerHTML=Object.keys(AN).concat(Object.keys(AN)).map((k,i)=>ani(k,i%3===0?'yay':'happy')).join('');
+$('#sdlg').addEventListener('click',e=>{if(e.target.id==='sdlg')setDlg(false)});
 $('#sa4').value=String(ST.a4);$('#sgr').value=ST.grip;
 
 const boot=d=>{if(d&&d.B&&d.B.phase){Object.assign(B,d.B);if(B.state==='go')B.state='ready'}route();initStore()};
