@@ -221,6 +221,35 @@ svg.ani.sad{animation:shake .35s ease}
 .mtbar{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin:14px 0}
 .mtbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
 .mtdiag{white-space:pre-wrap;word-break:break-word;font-size:13px;background:var(--line);padding:12px;border-radius:12px;margin-top:14px}
+.mbtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;width:76px;height:76px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer;font:800 14px/1 'Baloo 2',system-ui,sans-serif;padding:4px 0 0}
+.mbtn svg{width:40px}.mbtn.on{background:var(--ok);color:#fff}
+.mbtn.beat{transform:scale(1.08)}.mbtn{transition:transform .08s}
+.met{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 88px);z-index:26;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 120px);overflow:auto;background:var(--card);color:var(--ink);border-radius:28px;padding:16px 18px 18px;box-shadow:0 10px 40px rgba(0,0,0,.28)}
+.met[hidden]{display:none}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mhead b{font:800 24px/1.1 'Baloo 2',system-ui,sans-serif}
+.mx{width:44px;height:44px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.mstage{display:flex;align-items:center;gap:14px;margin:8px 0 4px}
+.mani{width:96px;flex:none}
+.mani.hop svg{animation:hop .22s ease}
+.mbpm{font:800 54px/1 'Baloo 2',system-ui,sans-serif}.mbpm small{display:block;font:700 14px/1.2 Nunito,system-ui,sans-serif;color:var(--soft)}
+.mname{font-weight:700;margin-top:4px}
+.mdots{display:flex;gap:10px;justify-content:center;margin:8px 0 10px;min-height:26px;align-items:center}
+.mdots i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:transform .08s,background .08s}
+.mdots i:first-child{width:24px;height:24px}
+.mdots.one i:first-child{width:18px;height:18px}
+.mdots i.on{background:var(--ok);transform:scale(1.25)}
+.mrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.mrow input[type=range]{flex:1;accent-color:var(--blue);height:32px}
+.mrow .lbl{font-weight:700;margin-right:2px}
+.met .chips{margin:6px 0;padding-bottom:4px;flex-wrap:wrap;overflow:visible}
+@media(max-width:600px){.mbtn{width:64px;height:64px;font-size:13px}.mbtn svg{width:34px}.met{bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 76px)}}
+.met .chips button{background:var(--line);color:var(--ink);min-height:44px}
+.met .chips button.on{background:var(--ink);color:var(--card)}
+.met .chips.txt button{padding:0 14px}
+.mgo{flex:1}
+body{padding-bottom:96px}
+@media print{.mbtn,.met{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -251,6 +280,16 @@ svg.ani.sad{animation:shake .35s ease}
     <p class="note muted"><span class="ver" id="ver"></span><span id="store">Speicher wird verbunden …</span> <span id="acct"></span></p>
   </div>
 </footer>
+<div class="met" id="met" hidden role="dialog" aria-label="Takt-Tier – Metronom">
+  <div class="mhead"><b>Takt-Tier</b><button class="mx" data-act="metClose" aria-label="Schließen">×</button></div>
+  <div class="mstage"><div class="mani" id="mani"></div><div><div class="mbpm"><span id="mbpm">80</span><small>Schläge pro Minute</small></div><div class="mname" id="mname"></div></div></div>
+  <div class="mdots" id="mdots" aria-hidden="true"></div>
+  <div class="mrow"><button class="btn alt sm" data-act="metAdd" data-v="-5" aria-label="5 langsamer">−5</button><button class="btn alt sm" data-act="metAdd" data-v="-1" aria-label="1 langsamer">−</button><input type="range" id="mrange" min="40" max="208" step="1" aria-label="Tempo"><button class="btn alt sm" data-act="metAdd" data-v="1" aria-label="1 schneller">+</button><button class="btn alt sm" data-act="metAdd" data-v="5" aria-label="5 schneller">+5</button></div>
+  <div class="chips" id="mpre" role="group" aria-label="Tier-Tempo"></div>
+  <div class="mrow"><span class="lbl">Takt</span><div class="chips txt" id="mbeats" role="group" aria-label="Taktart" style="margin:0"></div></div>
+  <div class="mrow"><button class="btn mgo" data-act="metToggle" id="mgo">Start</button><button class="btn alt" data-act="metTap" title="Mehrmals im gewünschten Tempo tippen">Tippen</button></div>
+</div>
+<button class="mbtn" id="mbtn" data-act="metOpen" aria-label="Takt-Tier (Metronom)" aria-expanded="false"><span id="mbtni"></span><span id="mbtnl">Takt</span></button>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
@@ -333,8 +372,59 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.5 · 19.12.2026';
+const VERSION='1.6 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
+
+/* ---------- Takt-Tier (Metronom) ---------- */
+const MTK='floete-zoo.takt';
+const MET=Object.assign({bpm:80,beats:4},(()=>{try{return JSON.parse(localStorage.getItem(MTK))||{}}catch(e){return{}}})(),{on:false,beat:0,next:0,iv:0,ctx:null,nb:null,taps:[]});
+const MPRE=[['elefant',60,'Langsam wie der Elefant'],['baer',80,'Gemütlich wie der Bär'],['frosch',100,'Flott wie der Frosch'],['hase',120,'Schnell wie der Hase'],['affe',144,'Wild wie der Affe']];
+const mTier=b=>MPRE.reduce((a,p)=>Math.abs(p[1]-b)<Math.abs(a[1]-b)?p:a);
+function metSave(){try{localStorage.setItem(MTK,JSON.stringify({bpm:MET.bpm,beats:MET.beats}))}catch(e){}}
+function metUI(){
+  const p=mTier(MET.bpm);
+  $('#mbpm').textContent=MET.bpm;$('#mrange').value=MET.bpm;$('#mname').textContent=p[2];
+  const ma=$('#mani');if(ma.dataset.k!==p[0]){ma.dataset.k=p[0];ma.innerHTML=ani(p[0],'happy')}
+  $('#mpre').innerHTML=MPRE.map(q=>`<button data-act="metSet" data-v="${q[1]}" class="${q[1]===MET.bpm?'on':''}" aria-label="${q[2]}, ${q[1]}">${ani(q[0])}${q[1]}</button>`).join('');
+  $('#mbeats').innerHTML=[[1,'ohne'],[2,'2'],[3,'3'],[4,'4']].map(([v,t])=>`<button data-act="metBeats" data-v="${v}" class="${v===MET.beats?'on':''}" aria-label="${v===1?'ohne Betonung':v+'er-Takt'}">${t}</button>`).join('');
+  const d=$('#mdots');d.className='mdots'+(MET.beats===1?' one':'');d.innerHTML='<i></i>'.repeat(MET.beats);
+  $('#mgo').textContent=MET.on?'Stopp':'Start';$('#mgo').classList.toggle('bad',MET.on);
+  $('#mbtn').classList.toggle('on',MET.on);$('#mbtnl').textContent=MET.on?MET.bpm:'Takt';
+  const bi=$('#mbtni');if(bi.dataset.k!==p[0]){bi.dataset.k=p[0];bi.innerHTML=ani(p[0],'happy')}
+}
+function metSetBpm(b){MET.bpm=Math.max(40,Math.min(208,Math.round(b)));metSave();metUI()}
+function metClick(c,t,acc){
+  /* kurzes Holzblock-„Tock“ aus gefiltertem Rauschen: hat keine Tonhöhe, stört die Tonerkennung nicht */
+  if(!MET.nb||MET.nb.sampleRate!==c.sampleRate){const n=Math.floor(c.sampleRate*.06),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(c.sampleRate*.009));MET.nb=b}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=MET.nb;f.type='bandpass';f.frequency.value=acc?2400:1500;f.Q.value=1.6;g.gain.value=acc?2.6:1.7;
+  s.connect(f).connect(g).connect(c.destination);s.start(t);
+}
+function metBeat(b){
+  if(!MET.on)return;
+  const d=$('#mdots');if(d)[...d.children].forEach((x,i)=>x.classList.toggle('on',i===b));
+  const ma=$('#mani');if(ma&&!$('#met').hidden){ma.classList.remove('hop');void ma.offsetWidth;ma.classList.add('hop')}
+  const mb=$('#mbtn');mb.classList.add('beat');setTimeout(()=>mb.classList.remove('beat'),90);
+}
+function metTick(){
+  const c=ac();if(!c)return;
+  if(MET.ctx!==c||MET.next<c.currentTime-.05){MET.ctx=c;MET.next=c.currentTime+.06}
+  while(MET.next<c.currentTime+.12){
+    const t=MET.next,b=MET.beat;metClick(c,t,b===0&&MET.beats>1);
+    setTimeout(()=>metBeat(b),Math.max(0,(t-c.currentTime)*1000));
+    MET.next+=60/MET.bpm;MET.beat=(MET.beat+1)%MET.beats;
+  }
+}
+function metStart(){const c=ac();if(!c)return;MET.on=true;MET.beat=0;MET.ctx=c;MET.next=c.currentTime+.08;clearInterval(MET.iv);MET.iv=setInterval(metTick,25);metTick();metUI()}
+function metStop(){MET.on=false;clearInterval(MET.iv);MET.iv=0;[...$('#mdots').children].forEach(x=>x.classList.remove('on'));metUI()}
+function metOpen(v){const m=$('#met');m.hidden=v===undefined?!m.hidden:!v;$('#mbtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)metUI()}
+function metTap(){
+  const now=performance.now();MET.taps=MET.taps.filter(t=>now-t<2500);MET.taps.push(now);
+  if(MET.taps.length>=3){const d=MET.taps.slice(1).map((t,i)=>t-MET.taps[i]);metSetBpm(60000/(d.reduce((a,b)=>a+b,0)/d.length))}
+}
+$('#mrange').addEventListener('input',e=>metSetBpm(+e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#met').hidden)metOpen(false)});
+metUI();
 
 /* ---------- Mikrofon-Test & Stimmgerät ---------- */
 const DE=['C','Cis','D','Es','E','F','Fis','G','Gis','A','B','H'];
@@ -1169,6 +1259,13 @@ document.addEventListener('click',e=>{
   else if(a==='focus'){if(!G)return;G.focus=t.dataset.n||null;document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b===t));if(G.started){stopListen();gameRound()}else{const k=getKid(G.kid);G.note=pick(k,null,G.focus);showTarget(G.note)}}
   else if(a==='hear'){if(L.note){ac();L.mute=performance.now()+1500;L.hold=0;tone(hz(snd(L.note)),1.2)}}
   else if(a==='micTest'){micTest()}
+  else if(a==='metOpen')metOpen();
+  else if(a==='metClose')metOpen(false);
+  else if(a==='metToggle'){MET.on?metStop():metStart()}
+  else if(a==='metAdd')metSetBpm(MET.bpm+ +t.dataset.v);
+  else if(a==='metSet')metSetBpm(+t.dataset.v);
+  else if(a==='metBeats'){MET.beats=+t.dataset.v;MET.beat=0;metSave();metUI()}
+  else if(a==='metTap')metTap();
   else if(a==='tOk'){if(L.on&&L.ok){const cb=L.ok;L.on=false;cb()}}
   else if(a==='tBad'){if(L.on){fbKey='';fb('bad',null)}}
   else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else gameSkip()}
