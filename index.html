@@ -372,7 +372,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='1.6 · 20.12.2026';
+const VERSION='1.7 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
@@ -415,8 +415,8 @@ function metTick(){
     MET.next+=60/MET.bpm;MET.beat=(MET.beat+1)%MET.beats;
   }
 }
-function metStart(){const c=ac();if(!c)return;MET.on=true;MET.beat=0;MET.ctx=c;MET.next=c.currentTime+.08;clearInterval(MET.iv);MET.iv=setInterval(metTick,25);metTick();metUI()}
-function metStop(){MET.on=false;clearInterval(MET.iv);MET.iv=0;[...$('#mdots').children].forEach(x=>x.classList.remove('on'));metUI()}
+function metStart(){silentKeep(true);const c=ac();if(!c)return;MET.on=true;MET.beat=0;MET.ctx=c;MET.next=c.currentTime+.08;clearInterval(MET.iv);MET.iv=setInterval(metTick,25);metTick();metUI()}
+function metStop(){silentKeep(false);MET.on=false;clearInterval(MET.iv);MET.iv=0;[...$('#mdots').children].forEach(x=>x.classList.remove('on'));metUI()}
 function metOpen(v){const m=$('#met');m.hidden=v===undefined?!m.hidden:!v;$('#mbtn').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)metUI()}
 function metTap(){
   const now=performance.now();MET.taps=MET.taps.filter(t=>now-t<2500);MET.taps.push(now);
@@ -690,7 +690,14 @@ function award(id,nid,pts){
 
 /* ---------- Audio ---------- */
 let AC=null;
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+/* iPhone/iPad: Web-Audio-Klänge sind im Stumm-Modus sonst lautlos. Als „Wiedergabe“ anmelden wie ein Musik-Player. */
+function audioMode(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+let SIL=null;
+function silentKeep(on){ /* ältere iOS-Versionen ohne audioSession: stilles Audio-Element hält den Wiedergabe-Modus */
+  if(navigator.audioSession)return;
+  try{if(on){if(!SIL){SIL=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');SIL.loop=true;SIL.setAttribute('playsinline','')}SIL.play().catch(()=>{})}else if(SIL)SIL.pause()}catch(e){}
+}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(navigator.audioSession&&navigator.audioSession.type==='auto')audioMode('playback');AC=new C()}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 const hz=m=>ST.a4*2**((m-69)/12);
 function tone(fr,dur=1.2,vol=.22,type='triangle',at=0){
   const c=ac();if(!c)return;const t=c.currentTime+at;
@@ -705,7 +712,7 @@ async function micOn(){
   try{
     /* Safari liefert nach erneutem Einschalten oft nur Stille, wenn der alte Audio-Kontext weiterläuft: frisch anlegen (noch innerhalb des Antippens) */
     if(M.used&&AC){try{AC.close()}catch(e){}AC=null}
-    M.used=true;
+    M.used=true;audioMode('play-and-record');
     const c=ac();
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     /* Safari (iPad/iPhone): nach der Mikrofon-Freigabe steht der Audio-Kontext oft wieder auf „suspended“/„interrupted“ */
@@ -718,7 +725,7 @@ async function micOn(){
   M.busy=false;
   return M.ok;
 }
-function micOff(){if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream=null;M.on=false;if(M.ok)M.ok=null;try{M.sink&&M.sink.disconnect()}catch(e){}M.sink=null}
+function micOff(){if(M.stream){audioMode('playback')}if(M.stream)M.stream.getTracks().forEach(t=>t.stop());M.stream=null;M.on=false;if(M.ok)M.ok=null;try{M.sink&&M.sink.disconnect()}catch(e){}M.sink=null}
 /* jede Berührung weckt den Audio-Kontext wieder auf (iPad nach Sperrbildschirm, Anruf, Siri …) */
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(L.on&&!M.on&&M.ok!==false){ensureMic();return}if(AC&&AC.state!=='running')AC.resume().catch(()=>{})},{passive:true}));
 const DBG=/[?&#]debug/.test(location.href);
