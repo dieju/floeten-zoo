@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flöten-Zoo</title>
-<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Dazu Echo-Spiel, Atem-Tier mit Ballon, Duett mit zweiter Stimme und das Takt-Tier als Metronom. Zu jedem Ton erscheinen Griffbild und Note auf den Notenlinien, ein falsch gespielter Ton wird rot daneben gezeigt. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
+<meta name="claude:search" content="Ein Lernspiel für Sopran-Blockflöte für kleine Kinder: Jeder Ton ist ein Tier, die App hört über das Mikrofon zu und zeigt sofort mit Haken oder Kreuz, ob der richtige Ton gespielt wurde. Kinder bekommen Profile mit Lieblingstier, sammeln Punkte, spielen Tier-Ruf, Tier-Memory und Tic-Tac-Toe, bei denen jeder Zug erst nach dem richtigen Ton zählt, und treten im Flöten-Battle gegeneinander an und folgen einem Tierweg mit Griffbildern. Dazu Echo-Spiel, Atem-Tier mit Ballon, Duett mit Kinder- und Weihnachtsliedern (Alle Jahre wieder, Stille Nacht, O Tannenbaum) und das Takt-Tier als Metronom. Zu jedem Ton erscheinen Griffbild und Note auf den Notenlinien, ein falsch gespielter Ton wird rot daneben gezeigt. Die Lehrkraft sieht in einer Übersicht, wie viele Töne jedes Kind kann und was als Nächstes kommt. Bunte, fröhliche Gestaltung in Sonnengelb mit gezeichneten Tierköpfen.">
 <script src="config.js"></script>
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format('woff2')}
@@ -276,6 +276,13 @@ body{padding-bottom:96px}
 .song b{font:800 26px/1.1 'Baloo 2',sans-serif}
 .sani{display:flex;flex-wrap:wrap;gap:4px}.sani svg{width:42px}.sani .new{opacity:.45}
 .tag{font-weight:700;font-size:15px;background:var(--kann);border-radius:999px;padding:2px 12px}.tag.new{background:var(--uebt)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs a{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font:800 18px 'Baloo 2',sans-serif}
+.tabs a.on{background:var(--ink);color:var(--bg)}
+svg.tree{width:22px;height:22px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag.lv1{background:var(--kann)}.tag.lv2{background:var(--uebt)}.tag.lv3{background:#f6c9c9;color:#2b1d0e}
+.song.xmas{border-top:6px solid #1f9d4c}
 .dprog{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:520px}
 .dprog i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:transform .1s}
 .dprog i.ok{background:var(--ok)}.dprog i.cur{background:var(--blue);transform:scale(1.35)}
@@ -380,7 +387,8 @@ const N=[
   {id:'f1',name:'F',w:65,a:'frosch',f:[1,1,1,1,1,0,1,1],de:[1,1,1,1,1,0,0,0]},
   {id:'e2',name:'E',tag:'hoch',w:76,a:'elefant',f:[.5,1,1,1,1,1,0,0]},
   {id:'fis1',name:'Fis',w:66,a:'fisch',f:[1,1,1,1,0,1,1,0],bo:1},
-  {id:'b1',name:'B',w:70,a:'baer',f:[1,1,0,1,1,0,0,0],bo:1}
+  {id:'b1',name:'B',w:70,a:'baer',f:[1,1,0,1,1,0,0,0],bo:1},
+  {id:'f2',name:'F',tag:'hoch',w:77,a:'frosch',f:[.5,1,1,1,1,0,1,0],bo:1}
 ];
 const NB=Object.fromEntries(N.map(n=>[n.id,n]));
 const snd=n=>n.w+12;
@@ -402,7 +410,7 @@ function grip(n){
 }
 
 /* ---------- Version: bei jeder Änderung hochzählen ---------- */
-const VERSION='2.0 · 20.12.2026';
+const VERSION='2.1 · 20.12.2026';
 $('#ver').textContent='Version '+VERSION+' · ';
 
 /* ---------- Takt-Tier (Metronom) ---------- */
@@ -665,41 +673,52 @@ function atDone(){
 /* ====================== Duett ====================== */
 /* gemeinfreie Volks- und Kinderlieder; Töne in notierter Tonhöhe, Dauer in Schlägen */
 const SONGS=[
-  {id:'broetchen',t:'Heiße Brötchen',o:'Volkslied aus England',key:'G',m:'h1:1 a1:1 g1:2 h1:1 a1:1 g1:2 g1:.5 g1:.5 g1:.5 g1:.5 a1:.5 a1:.5 a1:.5 a1:.5 h1:1 a1:1 g1:2'},
-  {id:'lamm',t:'Mary hat ein kleines Lamm',o:'Kinderlied aus Amerika, um 1830',key:'G',m:'h1:1 a1:1 g1:1 a1:1 h1:1 h1:1 h1:2 a1:1 a1:1 a1:2 h1:1 d2:1 d2:2 h1:1 a1:1 g1:1 a1:1 h1:1 h1:1 h1:1 h1:1 a1:1 a1:1 h1:1 a1:1 g1:4'},
-  {id:'haenschen',t:'Hänschen klein',o:'Volkslied',key:'C',m:'g1:1 e1:1 e1:2 f1:1 d1:1 d1:2 c1:1 d1:1 e1:1 f1:1 g1:1 g1:1 g1:2 g1:1 e1:1 e1:2 f1:1 d1:1 d1:2 c1:1 e1:1 g1:1 g1:1 c1:4'},
-  {id:'entchen',t:'Alle meine Entchen',o:'Volkslied',key:'C',m:'c1:1 d1:1 e1:1 f1:1 g1:2 g1:2 a1:1 a1:1 a1:1 a1:1 g1:4 a1:1 a1:1 a1:1 a1:1 g1:4 f1:1 f1:1 f1:1 f1:1 e1:2 e1:2 d1:1 d1:1 d1:1 d1:1 c1:4'}
-].map(x=>({...x,notes:x.m.split(' ').map(t=>{const [id,d]=t.split(':');return{n:NB[id],d:+d}})}));
-/* zweite Stimme: Grundton + Terz; beim Mitspielen eine Oktave tiefer (98–185 Hz), damit sie vor der Tonerkennung herausgefiltert wird */
-const CHORD={G:{g1:[55,59],a1:[62,66],h1:[55,59],c1:[60,64],c2:[60,64],d1:[62,66],d2:[62,66],e1:[60,64],e2:[60,64],fis1:[62,66]},
-             C:{c1:[60,64],c2:[60,64],d1:[55,59],d2:[55,59],e1:[60,64],e2:[60,64],f1:[65,57],g1:[60,64],a1:[65,57],h1:[55,59]}};
-const chordFor=(song,n)=>(CHORD[song.key][n.id]||[55,59]);
-const PAD={nodes:[]};
-function padOn(mids){
-  padOff(.08);const c=ac();if(!c||!DU||!DU.acc)return;const t=c.currentTime;
-  mids.forEach((m,i)=>[[1,i?.12:.17],[2,i?.04:.05]].forEach(([mul,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(m-12)*mul;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);o.connect(g).connect(c.destination);o.start(t);PAD.nodes.push({o,g})}));
-}
-function padOff(r=.15){const c=AC;if(!c){PAD.nodes=[];return}const t=c.currentTime;PAD.nodes.splice(0).forEach(({o,g})=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+r);o.stop(t+r+.02)}catch(e){}})}
+  {id:'broetchen',cat:'kinder',t:'Heiße Brötchen',o:'Volkslied aus England',key:'G',m:'h1:1 a1:1 g1:2 h1:1 a1:1 g1:2 g1:.5 g1:.5 g1:.5 g1:.5 a1:.5 a1:.5 a1:.5 a1:.5 h1:1 a1:1 g1:2'},
+  {id:'lamm',cat:'kinder',t:'Mary hat ein kleines Lamm',o:'Kinderlied aus Amerika, um 1830',key:'G',m:'h1:1 a1:1 g1:1 a1:1 h1:1 h1:1 h1:2 a1:1 a1:1 a1:2 h1:1 d2:1 d2:2 h1:1 a1:1 g1:1 a1:1 h1:1 h1:1 h1:1 h1:1 a1:1 a1:1 h1:1 a1:1 g1:4'},
+  {id:'haenschen',cat:'kinder',t:'Hänschen klein',o:'Volkslied',key:'C',m:'g1:1 e1:1 e1:2 f1:1 d1:1 d1:2 c1:1 d1:1 e1:1 f1:1 g1:1 g1:1 g1:2 g1:1 e1:1 e1:2 f1:1 d1:1 d1:2 c1:1 e1:1 g1:1 g1:1 c1:4'},
+  {id:'entchen',cat:'kinder',t:'Alle meine Entchen',o:'Volkslied',key:'C',m:'c1:1 d1:1 e1:1 f1:1 g1:2 g1:2 a1:1 a1:1 a1:1 a1:1 g1:4 a1:1 a1:1 a1:1 a1:1 g1:4 f1:1 f1:1 f1:1 f1:1 e1:2 e1:2 d1:1 d1:1 d1:1 d1:1 c1:4'},
+  /* Weihnachtslieder: gemeinfreie Melodien, in Tonarten gesetzt, die auf der Sopranflöte mit den Zoo-Tönen gehen */
+  {id:'alle',cat:'weihnacht',t:'Alle Jahre wieder',o:'Friedrich Silcher, 1842',key:'C',m:'g1:1.5 a1:0.5 g1:1 f1:1 e1:2 d1:2 c1:1 d1:0.5 e1:0.5 f1:1 e1:1 d1:3 r:1 e1:1 g1:1 a1:1 g1:1 c2:2 h1:1 a1:1 g1:1 f1:0.5 e1:0.5 f1:1 g1:1 e1:3 r:1'},
+  {id:'tanne',cat:'weihnacht',t:'O Tannenbaum',o:'Volksweise, 1824',key:'G',m:'d1:0.5 g1:0.75 g1:0.25 g1:1.5 a1:0.5 h1:0.75 h1:0.25 h1:1.5 h1:0.5 a1:0.5 h1:0.5 c2:1 fis1:1 a1:1 g1:1 r:0.5 d2:0.5 d2:0.5 h1:0.5 e2:1.5 d2:0.5 d2:0.5 c2:0.5 c2:1.5 c2:0.5 c2:0.5 a1:0.5 d2:1.5 c2:0.5 c2:0.5 h1:0.5 h1:1 r:0.5 d1:0.5 g1:0.75 g1:0.25 g1:1.5 a1:0.5 h1:0.75 h1:0.25 h1:1.5 h1:0.5 a1:0.5 h1:0.5 c2:1 fis1:1 a1:1 g1:1 r:0.5'},
+  {id:'stille',cat:'weihnacht',t:'Stille Nacht, heilige Nacht',o:'Franz Xaver Gruber, 1818',key:'C',m:'g1:0.75 a1:0.25 g1:0.5 e1:1.5 g1:0.75 a1:0.25 g1:0.5 e1:1.5 d2:1 d2:0.5 h1:1.5 c2:1 c2:0.5 g1:1.5 a1:1 a1:0.5 c2:0.75 h1:0.25 a1:0.5 g1:0.75 a1:0.25 g1:0.5 e1:1.5 a1:1 a1:0.5 c2:0.75 h1:0.25 a1:0.5 g1:0.75 a1:0.25 g1:0.5 e1:1.5 d2:1 d2:0.5 f2:0.75 d2:0.25 h1:0.5 c2:1.5 e2:1.5 c2:0.5 g1:0.5 e1:0.5 g1:0.75 f1:0.25 d1:0.5 c1:3'},
+  {id:'froehlich',cat:'weihnacht',t:'O du fröhliche',o:'Volksweise aus Sizilien, 1792',key:'C',m:'g1:1 a1:1 g1:0.75 f1:0.25 e1:0.5 f1:0.5 g1:1 a1:1 g1:0.75 f1:0.25 e1:1 g1:1 g1:1 a1:1 h1:0.5 c2:0.5 h1:1 a1:1 g1:2 d1:0.75 e1:0.25 d1:0.5 e1:0.5 f1:0.75 g1:0.25 f1:1 e1:0.75 f1:0.25 e1:0.5 f1:0.5 g1:0.75 a1:0.25 g1:1 c2:0.5 h1:0.5 a1:0.5 g1:0.5 c2:0.5 a1:0.5 g1:0.5 f1:0.5 e1:1 d1:1 c1:2'},
+  {id:'kling',cat:'weihnacht',t:'Kling, Glöckchen, klingelingeling',o:'Volksweise, 19. Jahrhundert',key:'C',m:'g1:1 e1:0.5 f1:0.5 g1:0.25 a1:0.25 g1:0.25 a1:0.25 g1:1 f1:1 d1:0.5 g1:0.5 e1:2 d1:0.5 d1:0.5 e1:0.5 c1:0.5 e1:1 d1:1 f1:0.5 f1:0.5 g1:0.5 d1:0.5 f1:1 e1:1 d1:0.5 d1:0.5 e1:0.5 fis1:0.5 g1:1 d1:1 e1:0.5 a1:0.5 g1:0.5 fis1:0.5 a1:1 g1:1 g1:1 e1:0.5 f1:0.5 g1:0.25 a1:0.25 g1:0.25 a1:0.25 g1:1 f1:1 d1:0.5 g1:0.5 e1:2'},
+  {id:'froh',cat:'weihnacht',t:'Lasst uns froh und munter sein',o:'Volksweise aus dem Hunsrück',key:'C',m:'g1:1 g1:1 g1:0.5 a1:0.5 g1:0.5 f1:0.5 e1:1 e1:1 e1:2 f1:1 f1:1 f1:0.5 g1:0.5 f1:0.5 e1:0.5 d1:1 d1:1 d1:2 c1:1 d1:1 e1:1 f1:1 g1:0.5 a1:0.5 g1:0.5 a1:0.5 g1:2 c2:1 g1:1 g1:0.5 a1:0.5 g1:0.5 f1:0.5 e1:1 d1:1 g1:2 c2:1 g1:1 g1:0.5 a1:0.5 g1:0.5 f1:0.5 e1:1 d1:1 c1:2'},
+  {id:'morgenkinder',cat:'weihnacht',t:'Morgen, Kinder, wird’s was geben',o:'Carl Gottlieb Hering, 1809',key:'G',m:'g1:1 d1:1 e1:1 d1:1 e1:0.5 g1:0.5 fis1:0.5 a1:0.5 g1:1 d1:1 h1:1 h1:0.5 c2:0.5 d2:1 h1:1 c2:1 h1:1 a1:1 r:1 g1:1 d1:1 e1:1 d1:1 e1:0.5 g1:0.5 fis1:0.5 a1:0.5 g1:1 d1:1 h1:1 h1:0.5 c2:0.5 d2:1 h1:1 c2:1 h1:1 a1:2 c2:1 c2:1 e2:1 e2:1 a1:1 a1:1 d2:2 g1:1 g1:1 c2:1 c2:1 h1:0.5 a1:0.5 g1:0.5 fis1:0.5 g1:2'},
+  {id:'leise',cat:'weihnacht',t:'Leise rieselt der Schnee',o:'Eduard Ebel, 1895',key:'G',m:'h1:1 h1:0.5 a1:0.5 h1:0.5 a1:0.5 g1:3 g1:1 e1:0.5 g1:0.5 fis1:0.5 e1:0.5 d1:3 a1:0.5 g1:0.5 a1:0.5 c2:0.5 h1:0.5 a1:0.5 g1:3 a1:0.75 e1:0.25 e1:0.5 fis1:0.5 e1:0.5 fis1:0.5 g1:3'},
+  {id:'kinderlein',cat:'weihnacht',t:'Ihr Kinderlein, kommet',o:'Johann Abraham Peter Schulz, 1794',key:'F',m:'c2:0.5 c2:1 a1:0.5 c2:0.5 c2:1 a1:0.5 c2:0.5 b1:1 g1:0.5 b1:0.5 a1:1 r:0.5 c2:0.5 c2:1 a1:0.5 c2:0.5 c2:1 a1:0.5 c2:0.5 b1:1 g1:0.5 b1:0.5 a1:1 r:0.5 a1:0.5 g1:1 g1:0.5 g1:0.5 b1:1 b1:0.5 b1:0.5 a1:1 a1:0.5 a1:0.5 d2:1 r:0.5 d2:0.5 c2:1 c2:0.5 c2:0.5 f2:1 c2:0.5 a1:0.5 b1:1 g1:0.5 e1:0.5 f1:1.5'},
+  {id:'jingle',cat:'weihnacht',t:'Jingle Bells',o:'James Lord Pierpont, 1857',key:'G',m:'d1:0.5 h1:0.5 a1:0.5 g1:0.5 d1:1.5 d1:0.25 d1:0.25 d1:0.5 h1:0.5 a1:0.5 g1:0.5 e1:1.5 r:0.5 e1:0.5 c2:0.5 h1:0.5 a1:0.5 fis1:1.5 r:0.5 d2:0.5 d2:0.5 c2:0.5 a1:0.5 h1:1.5 r:0.5 d1:0.5 h1:0.5 a1:0.5 g1:0.5 d1:1.5 r:0.5 d1:0.5 h1:0.5 a1:0.5 g1:0.5 e1:1.5 e1:0.5 e1:0.5 c2:0.5 h1:0.5 a1:0.5 d2:0.5 d2:0.5 d2:0.5 d2:0.5 e2:0.5 d2:0.5 c2:0.5 a1:0.5 g1:1 r:1 h1:0.5 h1:0.5 h1:1 h1:0.5 h1:0.5 h1:1 h1:0.5 d2:0.5 g1:0.75 a1:0.25 h1:2 c2:0.5 c2:0.5 c2:0.75 c2:0.25 c2:0.5 h1:0.5 h1:0.5 h1:0.25 h1:0.25 h1:0.5 a1:0.5 a1:0.5 h1:0.5 a1:1 d2:1 h1:0.5 h1:0.5 h1:1 h1:0.5 h1:0.5 h1:1 h1:0.5 d2:0.5 g1:0.75 a1:0.25 h1:2 c2:0.5 c2:0.5 c2:0.75 c2:0.25 c2:0.5 h1:0.5 h1:0.5 h1:0.25 h1:0.25 d2:0.5 d2:0.5 c2:0.5 a1:0.5 g1:2'},
+  {id:'weihnachtsmann',cat:'weihnacht',t:'Morgen kommt der Weihnachtsmann',o:'Volksweise aus Frankreich, 18. Jahrhundert',key:'C',m:'c1:1 c1:1 g1:1 g1:1 a1:1 a1:1 g1:2 f1:1 f1:1 e1:1 e1:1 d1:2 c1:2 g1:1 g1:1 f1:1 f1:1 e1:1 e1:1 d1:2 g1:1 g1:1 f1:1 f1:1 e1:1 e1:1 d1:2 c1:1 c1:1 g1:1 g1:1 a1:1 a1:1 g1:2 f1:1 f1:1 e1:1 e1:1 d1:2 c1:2'},
+  {id:'suesser',cat:'weihnacht',t:'Süßer die Glocken nie klingen',o:'Volksweise aus Thüringen, 19. Jahrhundert',key:'C',m:'e1:0.75 e1:0.25 e1:0.5 e1:0.5 d1:0.5 e1:0.5 g1:1.5 d1:1.5 d1:0.75 d1:0.25 d1:0.5 d1:0.5 c1:0.5 d1:0.5 e1:1.5 r:1.5 g1:0.75 g1:0.25 g1:0.5 g1:0.5 e1:0.5 c1:0.5 c2:1.5 a1:1.5 g1:0.75 a1:0.25 g1:0.5 g1:0.5 f1:0.5 d1:0.5 c1:1.5 r:1.5 d1:0.75 d1:0.25 d1:0.5 e1:0.5 e1:0.5 e1:0.5 g1:0.75 f1:0.25 d1:0.5 e1:1.5 d1:0.75 d1:0.25 d1:0.5 e1:0.5 e1:0.5 e1:0.5 g1:0.75 f1:0.25 d1:0.5 e1:1.5 g1:0.75 f1:0.25 e1:0.5 e1:0.5 d1:0.5 c1:0.5 c2:1.5 a1:1.5 g1:0.75 a1:0.25 g1:0.5 g1:0.5 f1:0.5 d1:0.5 c1:1.5 r:1.5'},
+  {id:'hirten',cat:'weihnacht',t:'Kommet, ihr Hirten',o:'Volksweise aus Böhmen',key:'G',m:'d2:1 d2:0.5 h1:0.5 e2:0.5 c2:0.5 d2:1 d2:0.5 h1:0.5 e2:0.5 c2:0.5 d2:1 h1:0.5 d2:0.5 a1:0.5 h1:0.5 g1:2 r:1 d2:1 d2:0.5 h1:0.5 e2:0.5 c2:0.5 d2:1 d2:0.5 h1:0.5 e2:0.5 c2:0.5 d2:1 h1:0.5 d2:0.5 a1:0.5 h1:0.5 g1:2 r:1 g1:1 h1:0.5 g1:0.5 h1:0.5 d2:0.5 g1:1 h1:0.5 g1:0.5 a1:0.5 d1:0.5 g1:1 h1:0.5 g1:0.5 h1:0.5 d2:0.5 g1:1 h1:0.5 g1:0.5 a1:0.5 d1:0.5 d2:1 h1:0.5 d2:0.5 a1:0.5 h1:0.5 g1:2 r:1'},
+  {id:'zion',cat:'weihnacht',t:'Tochter Zion, freue dich',o:'Georg Friedrich Händel, 1747',key:'F',m:'c2:2 a1:1.5 b1:0.5 c2:2 f1:2 g1:0.5 a1:0.5 b1:0.5 c2:0.5 b1:1 a1:1 g1:4 a1:0.5 b1:0.5 c2:0.5 d2:0.5 c2:1 c2:1 f2:2 c2:2 b1:1 a1:1 g1:1.5 f1:0.5 f1:4 a1:0.5 g1:0.5 a1:0.5 b1:0.5 a1:1 a1:1 g1:2 f1:2 b1:1 a1:1 g1:1 f1:1 e1:4 f1:0.5 e1:0.5 f1:0.5 g1:0.5 f1:1 f1:1 d2:2 h1:2 c2:1 d2:0.5 c2:0.5 h1:1.5 c2:0.5 c2:4 c2:2 a1:1.5 b1:0.5 c2:2 f1:2 g1:0.5 a1:0.5 b1:0.5 c2:0.5 b1:1 a1:1 g1:4 a1:0.5 b1:0.5 c2:0.5 d2:0.5 c2:1 c2:1 f2:2 c2:2 b1:1 a1:1 g1:1.5 f1:0.5 f1:4'},
+  {id:'tuer',cat:'weihnacht',t:'Macht hoch die Tür',o:'Halle, 1704',key:'C',m:'e1:1 g1:2 f1:1 e1:2 d1:1 c1:1 d1:1 e1:1 d1:2 g1:1 f1:2 f1:1 e1:2 e1:1 d1:1 c1:1 d1:1 c1:2 e1:1 d1:2 d1:1 e1:1 fis1:1 g1:1 g1:1 a1:1 fis1:1 g1:2 d1:1 e1:2 d1:1 e1:1 fis1:1 g1:1 g1:1 a1:1 fis1:1 g1:2 g1:1 a1:2 g1:1 a1:2 g1:1 a1:1 g1:1 f1:1 e1:2 g1:1 a1:2 g1:1 a1:2 g1:1 a1:1 g1:1 f1:1 e1:2 g1:1 c1:2 c1:1 f1:2 e1:1 d1:5 g1:1 f1:2 e1:1 d1:1 c1:1 d1:1 c1:5'},
+  {id:'ros',cat:'weihnacht',t:'Es ist ein Ros entsprungen',o:'Köln, 1599',key:'G',m:'d2:2 d2:1 d2:1 e2:1 d2:1 d2:2 h1:2 c2:2 h1:1 a1:2 g1:2 fis1:1 g1:2 d2:2 d2:1 d2:1 e2:1 d2:1 d2:2 h1:2 c2:2 h1:1 a1:2 g1:2 fis1:1 g1:2 r:1 h1:1 a1:1 fis1:1 g1:1 e1:1 d1:2 d2:2 d2:1 d2:1 e2:1 d2:1 d2:2 h1:2 c2:2 h1:1 a1:2 g1:2 fis1:1 g1:2'}
+].map(x=>{const notes=x.m.split(' ').map(t=>{const [id,d]=t.split(':');return{n:id==='r'?null:NB[id],d:+d}});return{...x,notes,play:notes.filter(q=>q.n)}});
+/* zweite Stimme (Grundton + Terz) – klingt nur beim Anhören, nicht während das Kind spielt */
+const KPC={C:0,G:7,F:5},FUNC=[0,7,7,0,0,5,7,0,5,5,5,7];
+function chordFor(song,n){const t=KPC[song.key]||0,r=(t+FUNC[((n.w-t)%12+12)%12])%12,root=55+((r-7+12)%12);return[root,root+4]}
 let DU=null;
-function vDuett(id){
+function vDuett(id,cat='kinder'){
   const k=getKid(id);if(!k){vKid(id);return}
-  padOff();DU={kid:id,song:null,pos:0,got:0,msgs:[],acc:(()=>{try{return localStorage.getItem('floete-zoo.duett.acc')!=='0'}catch(e){return true}})()};
-  const known=new Set(N.filter(n=>nst(k,n.id).s!=='neu').map(n=>n.id));
+  DU={kid:id,cat,song:null,pos:0,got:0,msgs:[],acc:(()=>{try{return localStorage.getItem('floete-zoo.duett.acc')!=='0'}catch(e){return true}})()};
+  const known=new Set(N.filter(n=>nst(k,n.id).s!=='neu').map(n=>n.id)),xm=cat==='weihnacht';
+  const lv=c=>c<=5?['leicht','lv1']:c<=7?['mittel','lv2']:['schwer','lv3'];
   app.innerHTML=`<div class="wrap"><div class="gbar"><a class="btn alt sm" href="#spiele-${esc(id)}">Zurück</a><span class="who">${ani(k.animal)}${esc(k.name)}</span><span class="pts" id="gpts">${STAR} +0</span></div>
-  <div id="stg"><h1>Duett: Welches Lied spielen wir?</h1>
-  <p class="rule">${IC.good}<span>Du spielst die Melodie Ton für Ton – die App spielt die zweite Stimme dazu. Am Ende hörst du euer Duett.</span></p>
-  <div class="songs">${SONGS.map(sg=>{const ids=[...new Set(sg.notes.map(x=>x.n.id))],miss=ids.filter(i=>!known.has(i));
-    return `<button class="card song" data-act="dSong" data-s="${sg.id}"><b>${esc(sg.t)}</b><span class="muted">${esc(sg.o)} · ${sg.notes.length} Töne</span><span class="sani">${ids.map(i=>`<span class="${known.has(i)?'':'new'}">${ani(NB[i].a)}</span>`).join('')}</span><span class="${miss.length?'tag new':'tag'}">${miss.length?'Neu dabei: '+miss.map(i=>lbl(NB[i])).join(', '):'Kennst du alle!'}</span></button>`}).join('')}</div></div></div>`;
+  <div id="stg"><div class="tabs" role="tablist"><a role="tab" aria-selected="${!xm}" class="${xm?'':'on'}" href="#duett-${esc(id)}">Kinderlieder</a><a role="tab" aria-selected="${xm}" class="${xm?'on':''}" href="#weihnacht-${esc(id)}">${TREE}Weihnachtslieder</a></div>
+  <h1>${xm?'Weihnachtslieder: Was spielen wir?':'Duett: Welches Lied spielen wir?'}</h1>
+  <p class="rule">${IC.good}<span>Du spielst die Melodie Ton für Ton. Beim Anhören und am Ende spielt die App die zweite Stimme dazu – so klingt euer Duett.</span></p>
+  <div class="songs">${SONGS.filter(sg=>sg.cat===cat).map(sg=>{const ids=[...new Set(sg.play.map(x=>x.n.id))],miss=ids.filter(i=>!known.has(i)),[lt,lc]=lv(ids.length);
+    return `<button class="card song${xm?' xmas':''}" data-act="dSong" data-s="${sg.id}"><b>${esc(sg.t)}</b><span class="muted">${esc(sg.o)} · ${sg.play.length} Töne</span><span class="sani">${ids.map(i=>`<span class="${known.has(i)?'':'new'}" title="${esc(lbl(NB[i]))}">${ani(NB[i].a)}</span>`).join('')}</span><span class="tags"><span class="tag ${lc}">${lt}</span><span class="${miss.length?'tag new':'tag'}">${miss.length?'Neu dabei: '+miss.map(i=>lbl(NB[i])).join(', '):'Kennst du alle!'}</span></span></button>`}).join('')}</div></div></div>`;
 }
 function dStart(sid){
   const sg=SONGS.find(x=>x.id===sid);if(!sg||!DU)return;
   DU.song=sg;DU.pos=0;DU.done=false;
   $('#stg').innerHTML=`<div class="stage"><div class="card duett">
     <h2>${esc(sg.t)}</h2><p class="muted">${esc(sg.o)}</p>
-    <div class="dprog" id="dprog" aria-label="Fortschritt">${sg.notes.map(()=>'<i></i>').join('')}</div>
+    <div class="dprog" id="dprog" aria-label="Fortschritt">${sg.play.map(()=>'<i></i>').join('')}</div>
     <p class="bubble" id="dbub">Spiel den ersten Ton!</p>
-    <div class="row center"><button class="msw" role="switch" aria-checked="${DU.acc}" aria-labelledby="dacl" data-act="dAcc"><i></i></button><span id="dacl" class="lbl">Zweite Stimme</span></div>
+    <div class="row center"><button class="msw" role="switch" aria-checked="${DU.acc}" aria-labelledby="dacl" data-act="dAcc"><i></i></button><span id="dacl" class="lbl">Zweite Stimme beim Anhören</span></div>
     <div class="row center"><button class="btn alt" data-act="dListen">Ganzes Lied anhören</button><button class="btn alt" data-act="dRestart">Von vorn</button></div>
   </div>${panelHTML()}</div>`;
   dAsk();
@@ -707,27 +726,27 @@ function dStart(sid){
 function dProg(){document.querySelectorAll('#dprog i').forEach((d,i)=>{d.className=i<DU.pos?'ok':i===DU.pos&&!DU.done?'cur':''})}
 function dAsk(){
   if(!DU||!DU.song)return;dProg();
-  const it=DU.song.notes[DU.pos],n=it.n;
-  $('#dbub').textContent=`Ton ${DU.pos+1} von ${DU.song.notes.length}`;
-  showTarget(n);padOn(chordFor(DU.song,n));
+  const it=DU.song.play[DU.pos],n=it.n;
+  $('#dbub').textContent=`Ton ${DU.pos+1} von ${DU.song.play.length}`;
+  showTarget(n);
   listen(n,dOk,Math.max(250,Math.min(450,it.d*260)));
 }
 function dOk(){
   if(!DU||!DU.song)return;
   DU.pos++;
-  if(DU.pos<DU.song.notes.length){dAsk();return}
-  DU.done=true;dProg();padOff();stopListen();
-  const ids=[...new Set(DU.song.notes.map(x=>x.n.id))],pts=10+ids.length*5;
+  if(DU.pos<DU.song.play.length){dAsk();return}
+  DU.done=true;dProg();stopListen();
+  const ids=[...new Set(DU.song.play.map(x=>x.n.id))],pts=10+ids.length*5;
   DU.msgs.push(...credit(DU.kid,ids,pts));DU.got+=pts;$('#gpts').innerHTML=`${STAR} +${DU.got}`;
-  L.note=DU.song.notes[DU.song.notes.length-1].n;fb('yay',pts);ring(1);
+  L.note=DU.song.play[DU.song.play.length-1].n;fb('yay',pts);ring(1);
   $('#dbub').textContent='Geschafft! Hör mal, so klingt euer Duett:';
   dPlayAll(700);
 }
 function dPlayAll(delay=0){
-  if(!DU||!DU.song)return;stopListen();padOff();
-  const c=ac();if(!c)return;const beat=60/96;let t=delay/1000;
+  if(!DU||!DU.song)return;stopListen();
+  const c=ac();if(!c)return;const beat=60/(DU.song.cat==='weihnacht'?88:96);let t=delay/1000;
   for(const it of DU.song.notes){
-    const d=it.d*beat;tone(hz(snd(it.n)),d*.92,.2,'triangle',t);
+    const d=it.d*beat;if(!it.n){t+=d;continue}tone(hz(snd(it.n)),d*.92,.2,'triangle',t);
     if(DU.acc)chordFor(DU.song,it.n).forEach((m,i)=>tone(hz(m),d*.95,i?.07:.1,'sine',t));
     t+=d;
   }
@@ -923,7 +942,7 @@ const nst=(k,id)=>(k.notes&&k.notes[id])||{s:'neu',h:0};
 const known=k=>N.filter(n=>nst(k,n.id).s==='kann').length;
 function nextStep(k){
   const n=N.find(n=>nst(k,n.id).s!=='kann');
-  if(!n)return{n:null,txt:'Alle 12 Töne geschafft! Zeit für Lieder und das Battle.'};
+  if(!n)return{n:null,txt:`Alle ${N.length} Töne geschafft! Zeit für Lieder und das Battle.`};
   const st=nst(k,n.id);
   if(st.s==='uebt')return{n,txt:`Weiter üben: ${say(n)} – ${AN[n.a].n}. Noch ${Math.max(1,MASTER-st.h)}× richtig spielen, dann sitzt der Ton.`};
   return{n,txt:`Als Nächstes neu: ${say(n)} – ${AN[n.a].n}.`};
@@ -1291,6 +1310,8 @@ function prevRuf(){return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="
 function prevEcho(){const w=(x,o)=>`<path d="M${x} 58q10 22 0 44M${x+12} 48q16 32 0 64" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" opacity="${o}"/>`;return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true">${at(ani('affe','yay'),4,34,92)}${w(100,1)}${w(122,.5)}${at(ani('hase','listen'),142,50,74)}</svg>`}
 function prevAtem(){return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true"><path d="M110 92C104 112 116 120 110 132" fill="none" stroke="${INK}" stroke-width="2.5"/><ellipse cx="110" cy="52" rx="42" ry="46" fill="#1f9d4c"/><ellipse cx="96" cy="34" rx="8" ry="13" fill="#fff" opacity=".45"/>${at(ani('elefant','happy'),84,112,52)}</svg>`}
 function prevDuett(){const nt=(x,y,c)=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" transform="rotate(-20 ${x} ${y})" fill="${c}"/><path d="M${x+10} ${y-2}V${y-46}" stroke="${c}" stroke-width="4"/>`;return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true">${[40,56,72,88,104].map(y=>`<path d="M20 ${y}H200" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/>`).join('')}${nt(70,64,INK)}${nt(130,88,'#1769c2')}${at(ani('baer','yay'),150,96,62)}${at(ani('frosch','yay'),10,96,62)}</svg>`}
+const TREE=`<svg viewBox="0 0 24 24" class="tree" aria-hidden="true"><path d="M12 2l5 7h-3l4 6h-3l4 6H5l4-6H6l4-6H7z" fill="#1f9d4c"/><rect x="10.5" y="20" width="3" height="3" fill="#8a5a2b"/><circle cx="12" cy="2.5" r="1.8" fill="#ffd447"/></svg>`;
+function prevXmas(){return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true"><path d="M110 10l42 52h-22l34 44h-22l30 40H48l30-40H56l34-44H68z" fill="#1f9d4c"/><rect x="102" y="146" width="16" height="12" fill="#8a5a2b"/><circle cx="110" cy="12" r="9" fill="#ffd447" stroke="${INK}" stroke-width="2"/>${[[92,60,'#e03b3b'],[130,92,'#1769c2'],[86,118,'#ffd447'],[140,130,'#e03b3b']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')}${at(ani('baer','yay'),150,92,64)}</svg>`}
 function prevMem(){
   const c=(x,y,inner,face)=>`<rect x="${x}" y="${y}" width="58" height="74" rx="10" fill="${face?'#fff':'var(--blue)'}" stroke="${INK}" stroke-opacity=".25" stroke-width="2"/>${inner}`;
   return `<svg viewBox="0 0 220 160" class="prev" aria-hidden="true">${c(8,4,at(PAW,17,20,40))}${c(80,4,at(ani('giraffe'),84,14,50),1)}${c(152,4,at(PAW,161,20,40))}${c(8,82,at(grip(NB.g1),18,85,38,68),1)}${c(80,82,at(PAW,89,98,40))}${c(152,82,at(PAW,161,98,40))}</svg>`;
@@ -1311,7 +1332,8 @@ function vHub(id){
    <a class="card gcard" href="#ttt-${esc(id)}">${prevTtt(k)}<b>Tic-Tac-Toe</b><span class="muted">Drei in einer Reihe – gegen den Computer oder ein anderes Kind.</span></a>
    <a class="card gcard" href="#echo-${esc(id)}">${prevEcho()}<b>Echo-Spiel</b><span class="muted">Das Tier spielt Töne vor – du spielst sie nach. Immer ein Ton mehr.</span></a>
    <a class="card gcard" href="#atem-${esc(id)}">${prevAtem()}<b>Atem-Tier</b><span class="muted">Halte einen Ton ganz lang und ruhig. Der Ballon wächst mit.</span></a>
-   <a class="card gcard" href="#duett-${esc(id)}">${prevDuett()}<b>Duett</b><span class="muted">Spiel ein Lied, die App spielt die zweite Stimme dazu.</span></a>
+   <a class="card gcard" href="#duett-${esc(id)}">${prevDuett()}<b>Duett</b><span class="muted">Spiel ein Kinderlied Ton für Ton. Zum Anhören spielt die App die zweite Stimme dazu.</span></a>
+   <a class="card gcard xmas" href="#weihnacht-${esc(id)}">${prevXmas()}<b>Weihnachtslieder</b><span class="muted">${SONGS.filter(x=>x.cat==='weihnacht').length} bekannte Lieder – von „Alle Jahre wieder“ bis „Stille Nacht“.</span></a>
   </div></div>`;
 }
 
@@ -1556,10 +1578,10 @@ document.addEventListener('click',e=>{
   else if(a==='aNote'){if(!AT)return;document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',b===t));atNote(NB[t.dataset.n])}
   else if(a==='aGo'){if(!AT)return;ensureMic();atStart()}
   else if(a==='dSong'){if(!DU)return;ensureMic();dStart(t.dataset.s)}
-  else if(a==='dAcc'){if(!DU)return;DU.acc=!DU.acc;try{localStorage.setItem('floete-zoo.duett.acc',DU.acc?'1':'0')}catch(e){}t.setAttribute('aria-checked',String(DU.acc));if(DU.acc&&L.on&&L.note&&DU.song)padOn(chordFor(DU.song,L.note));else padOff()}
+  else if(a==='dAcc'){if(!DU)return;DU.acc=!DU.acc;try{localStorage.setItem('floete-zoo.duett.acc',DU.acc?'1':'0')}catch(e){}t.setAttribute('aria-checked',String(DU.acc))}
   else if(a==='dListen'){if(DU&&DU.song)dPlayAll()}
   else if(a==='dRestart'){if(DU&&DU.song){clearTimeout(DU.tm);dStart(DU.song.id)}}
-  else if(a==='dList'){if(DU){const id=DU.kid;vDuett(id)}}
+  else if(a==='dList'){if(DU){const id=DU.kid,c=DU.cat;vDuett(id,c)}}
   else if(a==='metOpen')metOpen();
   else if(a==='metClose')metOpen(false);
   else if(a==='metToggle'){MET.on?metStop():metStart()}
@@ -1570,7 +1592,7 @@ document.addEventListener('click',e=>{
   else if(a==='metSnd'){MET.snd=!MET.snd;metSave();metUI()}
   else if(a==='tOk'){if(L.on&&L.ok){const cb=L.ok;L.on=false;cb()}else if(L.on&&L.fn&&AT&&V.h.startsWith('atem-'))atDone()}
   else if(a==='tBad'){if(L.on){fbKey='';fb('bad',null)}}
-  else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else if(V.h.startsWith('echo-'))eOk(true);else if(V.h.startsWith('atem-'))atDone();else if(V.h.startsWith('duett-'))dOk();else gameSkip()}
+  else if(a==='skip'){if(V.h==='battle'){if(B.state==='go')bMiss('Übersprungen')}else if(V.h.startsWith('memory-'))memSkip();else if(V.h.startsWith('ttt-'))tttSkip();else if(V.h.startsWith('echo-'))eOk(true);else if(V.h.startsWith('atem-'))atDone();else if(/^(duett|weihnacht)-/.test(V.h))dOk();else gameSkip()}
   else if(a==='bSel'){const id=t.dataset.id;B.ids=B.ids.includes(id)?B.ids.filter(x=>x!==id):B.ids.length<4?[...B.ids,id]:B.ids;bSetup()}
   else if(a==='bRounds'){B.rounds=+t.dataset.v;bSetup()}
   else if(a==='bStart'||a==='bRe'){if(B.ids.length<2)return;Object.assign(B,{phase:'play',turn:0,r:0,scores:{},state:'ready',note:null});vBattle()}
@@ -1599,7 +1621,7 @@ function changed(){
   $('#store').textContent=S.note;
   $('#acct').innerHTML=S.sb&&SESS?'<button class="linkbtn" data-act="logout">Abmelden</button>':'';
   if(S.mode==='login'){if(!$('#login'))route();return}
-  if(isKid()&&S.kids.size&&!/^(kind|spiel|spiele|memory|ttt|echo|atem|duett)-/.test(V.h)){route();return}
+  if(isKid()&&S.kids.size&&!/^(kind|spiel|spiele|memory|ttt|echo|atem|duett|weihnacht)-/.test(V.h)){route();return}
   const ae=document.activeElement;
   if(ae&&app.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
   if(!D.hidden)return;
@@ -1610,6 +1632,7 @@ function changed(){
   if(h.startsWith('echo-')){if(!EC&&getKid(h.slice(5)))route();return}
   if(h.startsWith('atem-')){if(!AT&&getKid(h.slice(5)))route();return}
   if(h.startsWith('duett-')){if(!DU&&getKid(h.slice(6)))route();return}
+  if(h.startsWith('weihnacht-')){if(!DU&&getKid(h.slice(10)))route();return}
   if(h.startsWith('spiele-')){vHub(h.slice(7));return}
   if(h==='battle'){if(B.phase==='setup')bSetup();else if(B.phase==='play'&&B.state==='ready'&&!$('#tani'))bPlay();return}
   if(h.startsWith('kind-'))vKid(h.slice(5));else if(h==='uebersicht')vOver();else vKids();
@@ -1624,16 +1647,16 @@ function route(){
   if(!h.startsWith('ttt-'))TT=null;
   if(!h.startsWith('echo-')){eClear();EC=null}
   if(!h.startsWith('atem-'))AT=null;
-  if(!h.startsWith('duett-')){if(DU)clearTimeout(DU.tm);padOff();DU=null}
+  if(DU){clearTimeout(DU.tm);DU=null}
   L.hide=false;L.face=null;
   if(h==='battle'&&B.state==='go')B.state='ready';
   V.h=h;
-  document.body.classList.toggle('game',/^(spiel|memory|ttt|echo|atem|duett)-/.test(h)||h==='battle');
-  const sec=/^(kind|spiel|spiele|memory|ttt|echo|atem|duett)-/.test(h)||!h?'kinder':h;
+  document.body.classList.toggle('game',/^(spiel|memory|ttt|echo|atem|duett|weihnacht)-/.test(h)||h==='battle');
+  const sec=/^(kind|spiel|spiele|memory|ttt|echo|atem|duett|weihnacht)-/.test(h)||!h?'kinder':h;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===sec));
   document.body.classList.toggle('kidmode',isKid());
   if(S.mode==='login'){vLogin();window.scrollTo(0,0);return}
-  if(isKid()){const me=[...S.kids.values()][0];if(me&&!/^(kind|spiel|spiele|memory|ttt|echo|atem|duett)-/.test(h)&&h!=='mikro'){location.replace('#kind-'+me.id);return}}
+  if(isKid()){const me=[...S.kids.values()][0];if(me&&!/^(kind|spiel|spiele|memory|ttt|echo|atem|duett|weihnacht)-/.test(h)&&h!=='mikro'){location.replace('#kind-'+me.id);return}}
   if(h.startsWith('kind-'))vKid(h.slice(5));
   else if(h.startsWith('spiel-'))vGame(h.slice(6));
   else if(h.startsWith('spiele-'))vHub(h.slice(7));
@@ -1641,7 +1664,8 @@ function route(){
   else if(h.startsWith('ttt-'))vTtt(h.slice(4));
   else if(h.startsWith('echo-'))vEcho(h.slice(5));
   else if(h.startsWith('atem-'))vAtem(h.slice(5));
-  else if(h.startsWith('duett-'))vDuett(h.slice(6));
+  else if(h.startsWith('duett-'))vDuett(h.slice(6),'kinder');
+  else if(h.startsWith('weihnacht-'))vDuett(h.slice(10),'weihnacht');
   else if(h==='battle')vBattle();
   else if(h==='uebersicht')vOver();
   else if(h==='mikro')vMic();

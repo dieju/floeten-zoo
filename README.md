@@ -3,7 +3,9 @@
 Ein Lernspiel für Sopran-Blockflöte für Kinder ab etwa 5 Jahren. Jeder Ton ist ein Tier. Die App hört über das Mikrofon zu und zeigt sofort, ob der richtige Ton gespielt wurde.
 
 - **Spiele:** Tier-Ruf, Tier-Memory, Tic-Tac-Toe und Flöten-Battle. In jedem Spiel darf das Kind erst ziehen, wenn es den Ton richtig gespielt hat.
-- **Für die Lehrkraft:** Kinderprofile, Punkte, ein Tierweg mit 12 Tönen pro Kind, die nächsten Schritte, eine Übersicht und eine Hausaufgaben-Notiz.
+- **Weitere Spiele:** Echo-Spiel (Töne nachspielen), Atem-Tier (Ton lang halten, Rekord je Ton) und Duett mit 4 Kinderliedern und 16 Weihnachtsliedern. Die Melodien sind gemeinfrei (18./19. Jahrhundert oder älter); die zweite Stimme klingt nur beim Anhören.
+- **Werkzeuge:** Takt-Tier (Metronom, mit oder ohne Ton) und Mikrofon-Test mit Stimmgerät.
+- **Für die Lehrkraft:** Kinderprofile, Punkte, ein Tierweg mit 13 Tönen pro Kind (bis F hoch), die nächsten Schritte, eine Übersicht und eine Hausaufgaben-Notiz.
 - **Für zu Hause (mit Online-Datenbank):** Jedes Kind meldet sich mit seinem 8-stelligen Zoo-Code an und sieht nur sein eigenes Profil.
 
 ## Dateien
